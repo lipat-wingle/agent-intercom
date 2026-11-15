@@ -21,9 +21,9 @@ jobs:
       # Type errors are caught by `npm test`, whose pretest step compiles with tsc.
       - run: npm run lint
       - run: npm run format:check
-      # The VS Code version under test is pinned in .vscode-test.mjs.
+      # The VS Code version under test is derived in .vscode-test.mjs from package.json.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .vscode-test/vscode-*
-          key: vscode-test-${{ runner.os }}-${{ hashFiles('.vscode-test.mjs') }}
+          key: vscode-test-${{ runner.os }}-${{ hashFiles('.vscode-test.mjs', 'package.json') }}
       - run: npm test
