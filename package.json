@@ -22,7 +22,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "pretest": "npm run compile",
+    "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
+    "pretest": "npm run clean && npm run compile",
     "test": "vscode-test"
   },
   "devDependencies": {
