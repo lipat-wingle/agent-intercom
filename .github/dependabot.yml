@@ -20,3 +20,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Keep these types at the runtime of the minimum supported VS Code.
+    ignore:
+      - dependency-name: '@types/vscode'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
