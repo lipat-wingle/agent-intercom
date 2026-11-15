@@ -18,8 +18,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
+      # Type errors are caught by `npm test`, whose pretest step compiles with tsc.
       - run: npm run lint
       - run: npm run format:check
+      # The VS Code version under test is pinned in .vscode-test.mjs.
+      - uses: actions/cache@v4
+        with:
+          path: .vscode-test/vscode-*
+          key: vscode-test-${{ runner.os }}-${{ hashFiles('.vscode-test.mjs') }}
       # Extension tests launch VS Code (Electron), which requires a virtual display
       - run: xvfb-run -a npm test
