@@ -150,3 +150,6 @@ vite.config.ts.timestamp-*
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Personal devcontainer configuration
+.devcontainer/personal/
