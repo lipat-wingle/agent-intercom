@@ -5,6 +5,7 @@ RUN apt-get update \
     && export DEBIAN_FRONTEND=noninteractive \
     && apt-get install -y --no-install-recommends \
         xvfb \
+        xauth \
         libgtk-3-0 \
         libgbm1 \
         libnss3 \
