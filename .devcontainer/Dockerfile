@@ -1,6 +1,6 @@
 FROM mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm
 
-# @vscode/test-electron で拡張のテストを実行するための仮想ディスプレイと依存ライブラリ
+# Virtual display and libraries required to run extension tests with @vscode/test-electron
 RUN apt-get update \
     && export DEBIAN_FRONTEND=noninteractive \
     && apt-get install -y --no-install-recommends \

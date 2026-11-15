@@ -21,5 +21,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
-      # 拡張のテストは VS Code 本体(Electron)を起動するため、仮想ディスプレイが必要
+      # Extension tests launch VS Code (Electron), which requires a virtual display
       - run: xvfb-run -a npm test
