@@ -1,0 +1,53 @@
+# Tasks
+
+## 1. Foundations
+
+- [ ] 1.1 Add `ws` and its types as dependencies and verify `npm run typecheck` passes
+- [ ] 1.2 Create the module layout (`ahp/`, `tts/`, `stt/`, `conversation/`, `editor/`, `ui/`, `config/`) with `TtsEngine`/`SttEngine` interfaces and verify `npm run typecheck` passes
+- [ ] 1.3 Spike: confirm microphone capture and the OS speech recognizer work from a VS Code webview, record the result in design.md, and verify with a manual run in the Extension Development Host
+
+## 2. Settings and localization
+
+- [ ] 2.1 Declare `agentIntercom.*` configuration in `package.json` (all fields from extension-settings, with defaults and range/enum validation) and verify the settings UI shows them
+- [ ] 2.2 Implement a typed config reader with validation and verify unit tests reject a malformed URL scheme and port 70000
+- [ ] 2.3 Add `vscode.l10n` bundles for English and Japanese with English fallback and verify a test shows the fallback for a missing key
+
+## 3. AHP connection
+
+- [ ] 3.1 Implement the AHP client (connect, initialize, subscribe `ahp-root://`, `listSessions`) and verify unit tests against a fake WebSocket server
+- [ ] 3.2 Implement create-channel (provider, working directories defaulting to `environment.defaultDirectory`) and resume-channel flows and verify tests cover default and custom directories and empty lists
+- [ ] 3.3 Add the "Test AHP connection" command and verify success and failure messages in tests
+
+## 4. TTS
+
+- [ ] 4.1 Implement the VOICEVOX engine (`/speakers`, `audio_query`, `synthesis`) and verify unit tests with a stubbed HTTP server
+- [ ] 4.2 Implement audio playback in the webview with volume and output device selection and verify manually that volume changes apply
+- [ ] 4.3 Implement speaker selection with preview that does not change the saved speaker and verify with a unit test
+- [ ] 4.4 Add the "Test TTS connection" command and verify success and failure messages in tests
+
+## 5. STT
+
+- [ ] 5.1 Implement the OS-standard STT engine and microphone capture (device selection, input level) per the 1.3 spike and verify transcription manually
+- [ ] 5.2 Handle permission denied and missing microphone (fallback to default) and verify with unit tests on the engine's error paths
+
+## 6. Conversation
+
+- [ ] 6.1 Implement the conversation controller state machine (not ready, ready, voice on/off) and verify unit tests cover toggle availability
+- [ ] 6.2 Send the start prompt on new sessions only, rendering the editable template, and verify tests for new, edited, and resumed sessions
+- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, keep full reply in history) and verify unit tests with fake engines
+- [ ] 6.4 Implement the toggleable conversation log panel (hidden by default) and verify it replays history when opened
+
+## 7. Editor selection context
+
+- [ ] 7.1 Implement automatic selection attachment to voice input and verify tests for selection present and absent
+- [ ] 7.2 Implement mouse-selection detection with debounce and the Yes/No dialog (only when auto-share is off and ready) and verify tests for Yes, No, keyboard selection, and not-ready
+
+## 8. Integration and docs
+
+- [ ] 8.1 Run an end-to-end session against a real AHP server and VOICEVOX engine (speak, hear reply, interrupt) and verify barge-in behaves as specified
+- [ ] 8.2 Verify `npm run typecheck`, `npm run lint`, and `npm test` pass
+- [ ] 8.3 Document setup, supported environments, and settings in README.md and verify the steps work from a clean checkout
+
+## Workflow follow-up
+
+- Archive the change after review requirements are satisfied.
