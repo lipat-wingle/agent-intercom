@@ -147,3 +147,9 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Personal devcontainer configuration
+.devcontainer/personal/
