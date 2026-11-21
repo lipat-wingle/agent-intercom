@@ -9,7 +9,7 @@
 ## 2. Settings and localization
 
 - [ ] 2.1 Declare `agentIntercom.*` configuration in `package.json` (all fields from extension-settings, with defaults and range/enum validation) and verify the settings UI shows them
-- [ ] 2.2 Implement a typed config reader with validation and verify unit tests reject a malformed URL scheme and port 70000
+- [ ] 2.2 Implement a typed config reader with validation and verify unit tests show a malformed URL scheme and port 70000 fall back to the defaults with an error
 - [ ] 2.3 Add `vscode.l10n` bundles for English and Japanese with English fallback and verify a test shows the fallback for a missing key
 
 ## 3. AHP connection
