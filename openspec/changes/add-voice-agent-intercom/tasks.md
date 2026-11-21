@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Add `ws` and its types as dependencies and verify `npm run typecheck` passes
 - [ ] 1.2 Create the module layout (`ahp/`, `tts/`, `stt/`, `conversation/`, `editor/`, `ui/`, `config/`) with `TtsEngine`/`SttEngine` interfaces and verify `npm run typecheck` passes
-- [ ] 1.3 Spike: confirm microphone capture, audio playback, and the OS speech recognizer work from a VS Code webview, including while the webview is hidden after first being shown (`retainContextWhenHidden`), record the result in design.md, and verify with a manual run in the Extension Development Host
+- [ ] 1.3 Spike: confirm microphone capture, audio playback, and the OS speech recognizer work from a VS Code webview, including while the webview is hidden after first being shown (`retainContextWhenHidden`), confirm that recognition uses the selected microphone and input level, record the result in design.md, and verify with a manual run in the Extension Development Host
 
 ## 2. Settings and localization
 
