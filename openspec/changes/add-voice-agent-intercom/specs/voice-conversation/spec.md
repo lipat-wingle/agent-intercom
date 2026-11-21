@@ -44,6 +44,11 @@ The system SHALL let the user turn voice conversation on and off once the conver
 - **WHEN** the user turns voice off
 - **THEN** the system stops listening and stops speaking, and agent replies remain readable in the conversation log
 
+#### Scenario: Audio view closed
+
+- **WHEN** voice conversation is on and the user closes the audio webview view
+- **THEN** the system turns voice conversation off (stopping both listening and speaking), stays ready, and shows an error saying the audio view was closed
+
 ### Requirement: Barge-in
 
 The system SHALL stop speaking as soon as user speech lasting at least the minimum speech duration (which filters echo and noise) is detected, and SHALL give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
