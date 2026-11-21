@@ -8,7 +8,7 @@ Runs the spoken conversation between the user and the AI agent, including the st
 
 ### Requirement: Start prompt
 
-The system SHALL send the configured start prompt to the agent when a new session starts. The prompt SHALL come from an editable template whose default tells the agent to speak in the configured conversation language, to reply in a form suited to speech synthesis, and to consider the text selection when a reference such as "here" is ambiguous.
+The system SHALL send the configured start prompt to the agent when a new session starts. The prompt SHALL come from an editable template whose default tells the agent to speak in the configured conversation language, to reply in a form suited to speech synthesis, to consider the text selection when a reference such as "here" is ambiguous, and to ask at most one question at a time and then stop and wait for the user's answer.
 
 #### Scenario: New session
 
