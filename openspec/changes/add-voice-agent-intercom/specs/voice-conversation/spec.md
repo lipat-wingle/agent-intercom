@@ -1,0 +1,88 @@
+# Spec Delta
+
+## Purpose
+
+Runs the spoken conversation between the user and the AI agent, including the start prompt, the voice on/off toggle, barge-in, and a toggleable view of the exchange.
+
+## ADDED Requirements
+
+### Requirement: Start prompt
+
+The system SHALL send the configured start prompt to the agent when a new session starts. The prompt SHALL come from an editable template whose default tells the agent to speak in the configured conversation language, to reply in a form suited to speech synthesis, to consider the text selection when a reference such as "here" is ambiguous, and to ask at most one question at a time and then stop and wait for the user's answer.
+
+#### Scenario: New session
+
+- **WHEN** a new channel is created
+- **THEN** the start prompt is sent before any voice input
+
+#### Scenario: Edited template
+
+- **WHEN** the user edits the start prompt template and starts a new session
+- **THEN** the edited prompt is sent
+
+#### Scenario: Resumed session
+
+- **WHEN** an existing channel is resumed
+- **THEN** the start prompt is not sent again
+
+### Requirement: Voice conversation toggle
+
+The system SHALL let the user turn voice conversation on and off once the conversation is ready, and SHALL NOT allow turning it on before then.
+
+#### Scenario: Not ready
+
+- **WHEN** no channel is attached
+- **THEN** the voice toggle is unavailable
+
+#### Scenario: Turn on
+
+- **WHEN** the conversation is ready and the user turns voice on
+- **THEN** the system starts listening and speaks agent replies
+
+#### Scenario: Turn off
+
+- **WHEN** the user turns voice off
+- **THEN** the system stops listening and stops speaking, and agent replies remain readable in the conversation log
+
+#### Scenario: Audio view closed
+
+- **WHEN** voice conversation is on and the user closes the audio webview view
+- **THEN** the system turns voice conversation off (stopping both listening and speaking), stays ready, and shows an error saying the audio view was closed
+
+### Requirement: Barge-in
+
+The system SHALL stop speaking as soon as user speech lasting at least the minimum speech duration (which filters echo and noise) is detected, and SHALL give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
+
+#### Scenario: User interrupts
+
+- **WHEN** the agent reply is being spoken and the user starts speaking
+- **THEN** speech playback stops and the system captures the user's input
+
+#### Scenario: Reply still generating
+
+- **WHEN** the user interrupts while the agent's reply is still being generated and AHP supports cancelling the turn
+- **THEN** the system cancels the agent's turn, keeps the text received so far in the conversation log, and does not speak any further text of the interrupted turn
+
+#### Scenario: Reply still generating and turn cannot be cancelled
+
+- **WHEN** the user interrupts while the agent's reply is still being generated and AHP does not support cancelling the turn
+- **THEN** the system does not speak any further text of the interrupted turn, keeps that text in the conversation log, and sends the user's new message after the current turn ends
+
+#### Scenario: Interrupted text kept
+
+- **WHEN** playback was interrupted
+- **THEN** all agent reply text received, including the unspoken part, is still visible in the conversation log
+
+### Requirement: Conversation log view
+
+The system SHALL show the exchange of recognized user speech and the full text of agent replies, whether or not they were spoken, in a dialog that the user can show or hide. It SHALL be hidden by default.
+
+#### Scenario: Show log
+
+- **WHEN** the user turns the conversation log on
+- **THEN** the dialog shows the exchange so far and new entries as they arrive
+
+#### Scenario: Hide log
+
+- **WHEN** the user turns the conversation log off
+- **THEN** the dialog is hidden and the conversation continues unaffected
