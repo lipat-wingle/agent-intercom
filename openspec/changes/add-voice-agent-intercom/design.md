@@ -40,8 +40,8 @@ The extension host is a Node process with no direct audio capture, playback, or 
 ## Risks / Trade-offs
 
 - [Web Speech API may not work in VS Code webviews, requires network or permissions, or ignores the selected microphone and input level] → Spike first (task 1.3); if unusable, keep the `SttEngine` interface and implement the OS recognizer through a small platform helper instead, which would change tasks but not specs.
-- [Microphone permission in webviews may be blocked, especially in remote or web hosts] → Report clearly (see stt-recognition spec); document supported environments.
-- [Remote development: the extension host may run remotely while audio devices are local] → Run the audio webview as a UI-side component; verify in a Remote-SSH/Dev Container setup.
+- [Microphone permission in webviews may be blocked, especially in remote development] → Report clearly (see stt-recognition spec); document supported environments.
+- [Remote development: the extension host may run remotely while audio devices are local] → Audio I/O already runs in the webview on the local side; AHP and VOICEVOX URLs are resolved from where the extension host runs, so the user configures URLs reachable from there. Verify in a Remote-SSH/Dev Container setup.
 - [VOICEVOX latency can delay replies] → Sentence-level streaming synthesis and a prefetch of the next sentence.
 - [Echo: the microphone may hear the TTS output and falsely trigger barge-in] → Require a minimum speech duration and recommend headphones; use echo cancellation constraints on capture.
 - [AHP is new and may change] → Isolate it in `ahp/` behind an interface.
