@@ -33,7 +33,7 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 6. **WebSocket client.** Use the `ws` package (Node's global `WebSocket` is not guaranteed in the extension host). Protocol framing, `initialize`, `subscribe`, and `listSessions` calls follow the AHP spec; payload types are modeled from it during implementation.
 
-7. **Settings.** Use `contributes.configuration` under `agentIntercom.*` with JSON-schema validation for ranges and enums. Localization uses `vscode.l10n` with English fallback. Start prompt template is a multi-line setting with `{{language}}` placeholder. Speaker, microphone, and output device lists are only known at runtime, so each is chosen through a QuickPick command that writes the setting; the Settings UI shows them as plain values.
+7. **Settings.** Use `contributes.configuration` under `agentIntercom.*` with JSON-schema validation for ranges and enums. Localization uses `vscode.l10n`, which follows VS Code's display language, with English fallback; the extension has no display-language setting of its own. A separate `agentIntercom.conversationLanguage` setting fills the `{{language}}` placeholder and sets the STT recognition language. Start prompt template is a multi-line setting with `{{language}}` placeholder. Speaker, microphone, and output device lists are only known at runtime, so each is chosen through a QuickPick command that writes the setting; the Settings UI shows them as plain values.
 
 8. **Conversation log.** A webview panel, hidden by default, toggled by a command; the controller keeps the history in memory and the panel replays it when opened.
 

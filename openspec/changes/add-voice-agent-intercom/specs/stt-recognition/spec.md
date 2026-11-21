@@ -20,6 +20,15 @@ The system SHALL recognize speech through the STT engine selected in settings. T
 - **WHEN** the user opens the STT engine setting in the MVP
 - **THEN** the OS-standard recognizer is the only available choice
 
+### Requirement: Recognition language
+
+The system SHALL recognize speech in the configured conversation language.
+
+#### Scenario: Conversation language applied
+
+- **WHEN** the conversation language is Japanese
+- **THEN** the recognizer transcribes speech as Japanese
+
 ### Requirement: Microphone selection and input level
 
 The system SHALL capture speech from the selected microphone at the configured input level.

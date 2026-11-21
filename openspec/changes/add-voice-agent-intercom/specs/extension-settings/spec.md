@@ -8,7 +8,7 @@ Defines the user-configurable settings of the extension and how they are validat
 
 ### Requirement: Configurable settings
 
-The system SHALL let the user configure: AHP URL and port; TTS engine, output speaker, volume; VOICEVOX address, port, speaker; STT engine, microphone, input level; start prompt; automatic selection sharing; and display language.
+The system SHALL let the user configure: AHP URL and port; TTS engine, output speaker, volume; VOICEVOX address, port, speaker; STT engine, microphone, input level; start prompt; automatic selection sharing; and conversation language.
 
 #### Scenario: Setting persisted
 
@@ -29,16 +29,25 @@ The system SHALL NOT use an invalid stored value, including a malformed URL sche
 - **WHEN** the stored port is 70000
 - **THEN** the system uses the default port and shows an error naming the port setting
 
-### Requirement: Display language
+### Requirement: UI language
 
-The system SHALL show its UI text in the configured display language and fall back to English for untranslated text.
+The system SHALL show its UI text in VS Code's display language and fall back to English for untranslated text.
 
 #### Scenario: Language changed
 
-- **WHEN** the user selects a supported display language
+- **WHEN** VS Code's display language is a supported language
 - **THEN** the extension's UI text appears in that language
 
 #### Scenario: Missing translation
 
 - **WHEN** a string has no translation in the selected language
 - **THEN** the English text is shown
+
+### Requirement: Conversation language
+
+The system SHALL provide a conversation-language setting, independent of the UI language, that sets the language the agent is asked to speak in and the language speech is recognized in.
+
+#### Scenario: Conversation language differs from UI language
+
+- **WHEN** VS Code's display language is English and the conversation language is Japanese
+- **THEN** the UI text is English, the start prompt asks the agent to speak Japanese, and speech is recognized as Japanese

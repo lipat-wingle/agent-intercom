@@ -14,7 +14,7 @@ Developers working with AI coding agents must type every instruction and read ev
 - Add editor text-selection sharing: an auto-share setting (on/off). When on, the current selection is attached as context to every voice input. When off, selecting text prompts a Yes/No dialog asking whether to send it to the conversation.
 - Add a conversation log view that shows the STT/TTS exchange and can be toggled on/off.
 - Add connection tests for AHP and TTS.
-- Add a display-language setting for the extension UI.
+- Localize the extension UI following VS Code's display language, and add a conversation-language setting for the start prompt and speech recognition.
 
 ## Capabilities
 
@@ -25,7 +25,7 @@ Developers working with AI coding agents must type every instruction and read ev
 - `stt-recognition`: Pluggable speech recognition with the OS-standard adapter, microphone selection, and input gain.
 - `voice-conversation`: The spoken conversation loop between the user and the agent: start prompt, voice on/off toggle, barge-in, and the toggleable conversation log.
 - `editor-selection-context`: Sharing the editor's text selection with the conversation, either automatically or after Yes/No confirmation.
-- `extension-settings`: Settings surface for all configurable fields and the display language.
+- `extension-settings`: Settings surface for all configurable fields, UI localization, and the conversation language.
 
 ### Modified Capabilities
 
