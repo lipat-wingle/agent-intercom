@@ -46,7 +46,7 @@ The system SHALL let the user turn voice conversation on and off once the conver
 
 ### Requirement: Barge-in
 
-The system SHALL stop speaking immediately when the user starts speaking, and SHALL give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
+The system SHALL stop speaking as soon as user speech lasting at least the minimum speech duration (which filters echo and noise) is detected, and SHALL give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
 
 #### Scenario: User interrupts
 
