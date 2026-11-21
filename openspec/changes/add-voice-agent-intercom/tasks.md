@@ -15,7 +15,7 @@
 ## 3. AHP connection
 
 - [ ] 3.1 Implement the AHP client (connect, initialize, subscribe `ahp-root://`, `listSessions`) and verify unit tests against a fake WebSocket server
-- [ ] 3.2 Implement create-channel (provider, working directories defaulting to `environment.defaultDirectory`) and resume-channel flows with Connect, Create channel, Resume channel, and Disconnect commands and verify tests cover default and custom directories and empty lists
+- [ ] 3.2 Implement create-channel (provider, working directories defaulting to `environment.defaultDirectory`) and resume-channel flows with Connect, Create channel, Resume channel, and Disconnect commands and verify tests cover default and custom directories, empty lists, and Disconnect leaving the ready state with voice off without an error
 - [ ] 3.3 Add the "Test AHP connection" command, document AHP server setup in README.md, and verify success and failure messages in tests
 
 ## 4. TTS

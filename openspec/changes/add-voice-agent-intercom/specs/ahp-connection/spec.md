@@ -37,12 +37,17 @@ The system SHALL connect to an AHP server using a configured connection URL (`ws
 
 ### Requirement: Connection loss
 
-The system SHALL detect when an established AHP connection is lost, leave the conversation-ready state, turn voice conversation off, and tell the user. The system SHALL NOT reconnect automatically.
+The system SHALL detect when an established AHP connection is lost without the user disconnecting, leave the conversation-ready state, turn voice conversation off, and tell the user. The system SHALL NOT reconnect automatically.
 
 #### Scenario: Connection drops during a conversation
 
-- **WHEN** the AHP connection closes or fails while a channel is attached
+- **WHEN** the AHP connection closes or fails while a channel is attached and the user did not run the Disconnect command
 - **THEN** the system leaves the conversation-ready state, turns voice conversation off, and shows an error saying the connection was lost and must be reconnected manually
+
+#### Scenario: User disconnects
+
+- **WHEN** the user runs the Disconnect command while a channel is attached
+- **THEN** the system closes the connection, leaves the conversation-ready state, and turns voice conversation off without showing an error
 
 ### Requirement: Discover agent providers
 
