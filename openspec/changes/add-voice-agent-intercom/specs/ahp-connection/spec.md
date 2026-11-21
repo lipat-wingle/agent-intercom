@@ -8,7 +8,7 @@ Lets the extension connect to an Agent Host Protocol (AHP) server, discover its 
 
 ### Requirement: Connect to an AHP server
 
-The system SHALL connect to an AHP server using a configured connection URL (`ws://` or `wss://`) and port number.
+The system SHALL connect to an AHP server using a configured connection URL (`ws://` or `wss://`, without a port) and a separate port number.
 
 #### Scenario: Successful connection
 
@@ -19,6 +19,11 @@ The system SHALL connect to an AHP server using a configured connection URL (`ws
 
 - **WHEN** the configured URL does not start with `ws://` or `wss://`
 - **THEN** the system refuses to connect and shows an error naming the invalid URL
+
+#### Scenario: URL contains a port
+
+- **WHEN** the configured URL contains a port, such as `ws://host:8080/ahp`
+- **THEN** the system refuses to connect and shows an error saying the port belongs in the port setting
 
 #### Scenario: Server unreachable
 
