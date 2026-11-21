@@ -27,7 +27,7 @@
 
 ## 5. STT
 
-- [ ] 5.1 Implement the OS-standard STT engine and microphone capture (a microphone selection QuickPick command, input level) per the 1.3 spike and verify transcription manually
+- [ ] 5.1 Implement the OS-standard STT engine and microphone capture (a microphone selection QuickPick command, input level, the conversation language as the recognition language) per the 1.3 spike and verify transcription in the conversation language manually
 - [ ] 5.2 Handle permission denied and missing microphone (fallback to default), document microphone permission setup in README.md, and verify with unit tests on the engine's error paths
 
 ## 6. Conversation
