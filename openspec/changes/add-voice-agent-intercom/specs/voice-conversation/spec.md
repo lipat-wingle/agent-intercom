@@ -53,10 +53,15 @@ The system SHALL stop speaking as soon as user speech lasting at least the minim
 - **WHEN** the agent reply is being spoken and the user starts speaking
 - **THEN** speech playback stops and the system captures the user's input
 
+#### Scenario: Reply still generating
+
+- **WHEN** the user interrupts while the agent's reply is still being generated and AHP supports cancelling the turn
+- **THEN** the system cancels the agent's turn, keeps the text received so far in the conversation log, and does not speak any text that arrives after the interruption
+
 #### Scenario: Interrupted text kept
 
 - **WHEN** playback was interrupted
-- **THEN** the complete agent reply is still visible in the conversation log
+- **THEN** all agent reply text received, including the unspoken part, is still visible in the conversation log
 
 ### Requirement: Conversation log view
 

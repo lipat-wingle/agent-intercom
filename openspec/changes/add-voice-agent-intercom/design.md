@@ -27,7 +27,7 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 3. **STT "OS standard".** The MVP SHALL use the platform's built-in recognizer through the webview's Web Speech API where available. This is the weakest assumption (see Risks). The `SttEngine` interface isolates it so a fallback can be swapped in.
 
-4. **Barge-in via voice activity.** The webview reports speech start from the capture stream. On that event the controller cancels playback and drops queued unsynthesized sentences. The full reply stays in the log. Playback is sentence-chunked so cancellation is quick and synthesis can start before the whole reply arrives.
+4. **Barge-in via voice activity.** The webview reports speech start from the capture stream. On that event the controller cancels playback, drops queued unsynthesized sentences, and cancels the agent's turn on AHP when the protocol supports it. All received reply text stays in the log. Playback is sentence-chunked so cancellation is quick and synthesis can start before the whole reply arrives.
 
 5. **Selection detection.** Use `vscode.window.onDidChangeTextEditorSelection` and act only when `event.kind === TextEditorSelectionChangeKind.Mouse` and the selection is non-empty. Debounce to avoid asking mid-drag. Confirmation uses `showInformationMessage` with Yes/No.
 
@@ -48,5 +48,5 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 ## Open Questions
 
-- Exact AHP message shapes for sending user messages and streaming replies; resolved by reading the AHP specification at implementation start.
+- Exact AHP message shapes for sending user messages, streaming replies, and cancelling a turn; resolved by reading the AHP specification at implementation start.
 - Which languages ship at launch besides English and Japanese.
