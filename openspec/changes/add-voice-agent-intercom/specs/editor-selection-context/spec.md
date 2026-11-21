@@ -29,6 +29,11 @@ When automatic sharing is off and conversation is ready, the system SHALL ask th
 - **WHEN** the user selects text with the mouse and answers Yes
 - **THEN** the selected text is sent to the conversation
 
+#### Scenario: Agent turn in progress
+
+- **WHEN** the user answers Yes while the agent's turn is still in progress
+- **THEN** the selected text is sent after the current turn ends
+
 #### Scenario: User answers No
 
 - **WHEN** the user selects text with the mouse and answers No
