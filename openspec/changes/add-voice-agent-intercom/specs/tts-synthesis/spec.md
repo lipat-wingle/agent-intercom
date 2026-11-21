@@ -36,7 +36,7 @@ The system SHALL let the user configure the VOICEVOX address, port number, and s
 
 ### Requirement: Engine loss during a conversation
 
-The system SHALL turn voice conversation off and tell the user when the TTS engine cannot be reached while voice conversation is on.
+The system SHALL turn voice conversation off (stopping both listening and speaking) and tell the user when the TTS engine cannot be reached while voice conversation is on. The conversation SHALL stay ready, so the user can turn voice on again once the engine is reachable.
 
 #### Scenario: VOICEVOX becomes unreachable
 
