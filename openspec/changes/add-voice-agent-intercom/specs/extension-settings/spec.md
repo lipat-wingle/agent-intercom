@@ -22,7 +22,7 @@ The system SHALL let the user configure: AHP URL and port; TTS engine, output sp
 
 ### Requirement: Setting validation
 
-The system SHALL NOT use an invalid stored value, including a malformed URL scheme and a port outside 1-65535. It SHALL use the setting's default value instead and show an error naming the setting.
+The system SHALL NOT use an invalid stored value, including a malformed URL scheme and a port outside 1-65535. For an invalid AHP URL it SHALL refuse to connect as the ahp-connection spec specifies. For any other invalid value it SHALL use the setting's default value instead and show an error naming the setting.
 
 #### Scenario: Invalid port
 
