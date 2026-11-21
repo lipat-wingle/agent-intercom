@@ -60,7 +60,7 @@ The system SHALL stop speaking as soon as user speech lasting at least the minim
 
 ### Requirement: Conversation log view
 
-The system SHALL show the exchange of recognized user speech and spoken agent replies in a dialog that the user can show or hide. It SHALL be hidden by default.
+The system SHALL show the exchange of recognized user speech and the full text of agent replies, whether or not they were spoken, in a dialog that the user can show or hide. It SHALL be hidden by default.
 
 #### Scenario: Show log
 
