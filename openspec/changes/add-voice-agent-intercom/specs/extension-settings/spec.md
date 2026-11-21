@@ -45,7 +45,7 @@ The system SHALL show its UI text in VS Code's display language and fall back to
 
 ### Requirement: Conversation language
 
-The system SHALL provide a conversation-language setting, independent of the UI language, that sets the language the agent is asked to speak in and the language speech is recognized in.
+The system SHALL provide a conversation-language setting, independent of the UI language, that sets the language the agent is asked to speak in and the language speech is recognized in. The value SHALL be one of a fixed set of supported languages.
 
 #### Scenario: Conversation language differs from UI language
 
