@@ -66,6 +66,11 @@ The system SHALL play speech at the configured volume and through the selected o
 - **WHEN** the user changes the volume setting
 - **THEN** subsequent speech plays at the new volume
 
+#### Scenario: Selected output speaker missing
+
+- **WHEN** the saved output speaker is no longer available
+- **THEN** the system tells the user and plays speech through the default output device
+
 ### Requirement: TTS connection test
 
 The system SHALL provide a command that tests the TTS connection and reports success or the failure reason.

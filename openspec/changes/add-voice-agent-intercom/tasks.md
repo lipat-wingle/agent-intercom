@@ -21,7 +21,7 @@
 ## 4. TTS
 
 - [ ] 4.1 Implement the VOICEVOX engine (`/speakers`, `audio_query`, `synthesis`) and verify unit tests with a stubbed HTTP server
-- [ ] 4.2 Implement audio playback in the webview with volume and an output device selection QuickPick command (obtaining microphone permission through `getUserMedia` before listing devices, so device names are shown) and verify manually that volume changes apply and the list shows device names
+- [ ] 4.2 Implement audio playback in the webview with volume and an output device selection QuickPick command (obtaining microphone permission through `getUserMedia` before listing devices, so device names are shown) and verify manually that volume changes apply, the list shows device names, and a missing saved output device falls back to the default with a notice
 - [ ] 4.3 Implement the speaker selection QuickPick command with preview that does not change the saved speaker and verify with a unit test
 - [ ] 4.4 Add the "Test TTS connection" command, document VOICEVOX setup in README.md, and verify success and failure messages in tests
 
