@@ -34,6 +34,15 @@ The system SHALL let the user configure the VOICEVOX address, port number, and s
 - **WHEN** the VOICEVOX engine cannot be reached
 - **THEN** the system shows an error and keeps the previously saved speaker
 
+### Requirement: Engine loss during a conversation
+
+The system SHALL turn voice conversation off and tell the user when the TTS engine cannot be reached while voice conversation is on.
+
+#### Scenario: VOICEVOX becomes unreachable
+
+- **WHEN** voice conversation is on and a synthesis request to VOICEVOX fails because the engine cannot be reached
+- **THEN** the system turns voice conversation off and shows an error naming the TTS engine, and agent replies remain readable in the conversation log
+
 ### Requirement: Speaker preview
 
 The system SHALL play a sample utterance with a speaker when the user previews it during speaker selection.

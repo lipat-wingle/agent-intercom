@@ -30,6 +30,15 @@ The system SHALL connect to an AHP server using a configured connection URL (`ws
 - **WHEN** the server cannot be reached or the handshake fails
 - **THEN** the system reports the connection as failed with the failure reason and does not enter a conversation-ready state
 
+### Requirement: Connection loss
+
+The system SHALL detect when an established AHP connection is lost, leave the conversation-ready state, turn voice conversation off, and tell the user. The system SHALL NOT reconnect automatically.
+
+#### Scenario: Connection drops during a conversation
+
+- **WHEN** the AHP connection closes or fails while a channel is attached
+- **THEN** the system leaves the conversation-ready state, turns voice conversation off, and shows an error saying the connection was lost and must be reconnected manually
+
 ### Requirement: Discover agent providers
 
 The system SHALL obtain the list of available AI agent providers by subscribing to `ahp-root://` after connecting.
