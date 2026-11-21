@@ -20,11 +20,6 @@ The system SHALL speak through the TTS engine selected in settings. The MVP SHAL
 - **WHEN** the user opens the TTS engine setting in the MVP
 - **THEN** VOICEVOX is the only available choice
 
-#### Scenario: Conversation language not supported by the engine
-
-- **WHEN** the user turns voice on and the selected TTS engine cannot speak the configured conversation language (for example, VOICEVOX with English)
-- **THEN** the system shows a warning naming the engine and the language, and turns voice on
-
 ### Requirement: VOICEVOX connection settings
 
 The system SHALL let the user configure the VOICEVOX address, port number, and speaker.
