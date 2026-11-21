@@ -20,6 +20,11 @@ The system SHALL connect to an AHP server using a configured connection URL (`ws
 - **WHEN** the configured URL does not start with `ws://` or `wss://`
 - **THEN** the system refuses to connect and shows an error naming the invalid URL
 
+#### Scenario: Invalid port
+
+- **WHEN** the configured port is outside 1-65535
+- **THEN** the system refuses to connect and shows an error naming the port setting
+
 #### Scenario: URL contains a port
 
 - **WHEN** the configured URL contains a port, such as `ws://host:8080/ahp`
