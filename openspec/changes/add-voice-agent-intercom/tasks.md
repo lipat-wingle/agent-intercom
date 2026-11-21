@@ -34,7 +34,7 @@
 
 - [ ] 6.1 Implement the conversation controller state machine (not ready, ready, voice on/off) and verify unit tests cover toggle availability, leaving the ready state with voice off when the AHP connection is lost, and turning voice off while staying ready when the TTS engine or STT fails
 - [ ] 6.2 Send the start prompt on new sessions only, rendering the editable template, and verify tests for new, edited, and resumed sessions
-- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, cancel the agent's turn on AHP, keep received text in history) and verify unit tests with fake engines
+- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, cancel the agent's turn on AHP or, when it cannot be cancelled, silence the rest of the turn and send the new message after it ends, keep received text in history) and verify unit tests with fake engines
 - [ ] 6.4 Implement the toggleable conversation log panel (hidden by default) and verify it replays history when opened
 
 ## 7. Editor selection context
