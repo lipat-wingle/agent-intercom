@@ -61,12 +61,12 @@ The system SHALL stop speaking as soon as user speech lasting at least the minim
 #### Scenario: Reply still generating
 
 - **WHEN** the user interrupts while the agent's reply is still being generated and AHP supports cancelling the turn
-- **THEN** the system cancels the agent's turn, keeps the text received so far in the conversation log, and does not speak any text that arrives after the interruption
+- **THEN** the system cancels the agent's turn, keeps the text received so far in the conversation log, and does not speak any further text of the interrupted turn
 
 #### Scenario: Reply still generating and turn cannot be cancelled
 
 - **WHEN** the user interrupts while the agent's reply is still being generated and AHP does not support cancelling the turn
-- **THEN** the system does not speak any text that arrives after the interruption, keeps that text in the conversation log, and sends the user's new message after the current turn ends
+- **THEN** the system does not speak any further text of the interrupted turn, keeps that text in the conversation log, and sends the user's new message after the current turn ends
 
 #### Scenario: Interrupted text kept
 
