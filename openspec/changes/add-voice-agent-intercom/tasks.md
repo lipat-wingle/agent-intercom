@@ -21,13 +21,13 @@
 ## 4. TTS
 
 - [ ] 4.1 Implement the VOICEVOX engine (`/speakers`, `audio_query`, `synthesis`) and verify unit tests with a stubbed HTTP server
-- [ ] 4.2 Implement audio playback in the webview with volume and output device selection and verify manually that volume changes apply
-- [ ] 4.3 Implement speaker selection with preview that does not change the saved speaker and verify with a unit test
+- [ ] 4.2 Implement audio playback in the webview with volume and an output device selection QuickPick command and verify manually that volume changes apply
+- [ ] 4.3 Implement the speaker selection QuickPick command with preview that does not change the saved speaker and verify with a unit test
 - [ ] 4.4 Add the "Test TTS connection" command and verify success and failure messages in tests
 
 ## 5. STT
 
-- [ ] 5.1 Implement the OS-standard STT engine and microphone capture (device selection, input level) per the 1.3 spike and verify transcription manually
+- [ ] 5.1 Implement the OS-standard STT engine and microphone capture (a microphone selection QuickPick command, input level) per the 1.3 spike and verify transcription manually
 - [ ] 5.2 Handle permission denied and missing microphone (fallback to default) and verify with unit tests on the engine's error paths
 
 ## 6. Conversation

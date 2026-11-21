@@ -26,7 +26,7 @@ The system SHALL let the user configure the VOICEVOX address, port number, and s
 
 #### Scenario: Speaker choices from engine
 
-- **WHEN** the user opens the speaker setting and the VOICEVOX engine is reachable
+- **WHEN** the user runs the speaker selection command and the VOICEVOX engine is reachable
 - **THEN** the choices are the speakers returned by the engine's `/speakers` endpoint
 
 #### Scenario: Engine unreachable while listing speakers
