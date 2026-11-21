@@ -65,3 +65,8 @@ The system SHALL report STT failures, including denied microphone permission, to
 
 - **WHEN** the OS denies microphone access
 - **THEN** the system shows an error explaining that microphone access is required and keeps voice conversation off
+
+#### Scenario: Recognizer or microphone fails during a conversation
+
+- **WHEN** voice conversation is on and the recognizer reports an error or the microphone in use becomes unavailable
+- **THEN** the system turns voice conversation off (stopping both listening and speaking), stays ready, and shows an error naming the STT failure
