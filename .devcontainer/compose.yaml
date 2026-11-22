@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspaces/agent-intercom:cached
+    command: sleep infinity
+    # Share the engine's network so VOICEVOX answers at localhost:50021, as with a local install.
+    network_mode: service:voicevox
+
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-ubuntu24.04-0.26.2@sha256:5bab72a79a45f2ad899a531200042800e149670d3b2ad7a5a1d66e5671ddfd3b
