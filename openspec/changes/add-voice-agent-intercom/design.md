@@ -16,8 +16,10 @@ The extension host is a Node process with no direct audio capture, playback, or 
 **Non-Goals:**
 
 - Additional TTS or STT engines.
-- Authentication or TLS client-certificate management for AHP beyond what `wss://` provides by default.
+- Authentication or TLS client-certificate management for AHP beyond the connection token and what `wss://` provides by default.
 - Mobile or web-only VS Code support.
+- Agent or model authentication and billing. The agents and models available depend on how the user's agent host is authenticated; the extension never handles Claude, Copilot, or ChatGPT credentials.
+- Calling the Claude, Codex, or Copilot SDKs directly. Rejected for the MVP: Anthropic does not permit third-party products to use claude.ai login, each SDK needs its own authentication, approval UI, and per-platform binaries, and sessions would not be shared with VS Code. The `ahp/` interface (decision 1) leaves room for an API-key backend later.
 
 ## Decisions
 
@@ -31,11 +33,21 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 5. **Selection detection.** Use `vscode.window.onDidChangeTextEditorSelection` and act only when `event.kind === TextEditorSelectionChangeKind.Mouse` and the selection is non-empty. Debounce to avoid asking mid-drag. Confirmation uses `showInformationMessage` with Yes/No.
 
-6. **WebSocket client.** Use the `ws` package (Node's global `WebSocket` is not guaranteed in the extension host). Protocol framing, `initialize`, `subscribe`, and `listSessions` calls follow the AHP spec; payload types are modeled from it during implementation.
+6. **WebSocket client.** Use the `ws` package (Node's global `WebSocket` is not guaranteed in the extension host). It connects to TCP endpoints and, for agent hosts published on a Unix domain socket or Windows named pipe, to those socket endpoints. Protocol framing, `initialize`, `subscribe`, and `listSessions` calls follow the AHP spec; payload types are modeled from it during implementation.
 
 7. **Settings.** Use `contributes.configuration` under `agentIntercom.*` with JSON-schema validation for ranges and enums. Localization uses `vscode.l10n`, which follows VS Code's display language, with English fallback; the extension has no display-language setting of its own. A separate `agentIntercom.conversationLanguage` setting stores a BCP-47 tag from an enum (for example `ja-JP`); the tag is passed to the recognizer as is, and its English display name (for example Japanese) fills the `{{language}}` placeholder. Start prompt template is a multi-line setting with `{{language}}` placeholder. Speaker, microphone, and output device lists are only known at runtime, so each is chosen through a QuickPick command that writes the setting; the Settings UI shows them as plain values.
 
 8. **Conversation log.** A webview panel, hidden by default, toggled by a command; the controller keeps the history in memory and the panel replays it when opened.
+
+9. **AHP connection modes.** `agentIntercom.ahp.connectionMode` is `local` (default) or `manual`.
+   - `local` follows VS Code's [local endpoint registry](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentHost/LOCAL_ENDPOINT.md): read every `<userDataPath>/agent-host/local-endpoint/entries/*.json`, validate each entry independently, ignore entries whose `schemaVersion` is not `2` or whose file name is not the SHA-256 of `${type}\0${pid}\0${instanceId}`, drop entries whose PID is confirmed dead, deduplicate by `(type, pid, instanceId)`, use `endpoint` as published, and pass `connectionToken` as `?tkn=<token>`. When several live entries remain, the user picks one in a QuickPick.
+   - `userDataPath` candidates: the active VS Code user data directory, then the platform default for the product quality (`%APPDATA%\Code`, `~/Library/Application Support/Code`, `$XDG_CONFIG_HOME/Code` or `~/.config/Code`, with `Code - Insiders` for Insiders). In a dev container, the agent host started by VS Code Server was found in `~/.config/Code`.
+   - Observed against that agent host: an upgrade without the token or with a wrong token returns HTTP 403, a correct `?tkn=` returns 101, `initialize` negotiated `1.2.0`, the root state lists `agents`, and `defaultDirectory` is a top-level field of the initialize result.
+   - `manual` uses the URL and port settings and a connection token kept in `SecretStorage`, set and cleared by commands.
+   - Observed session behavior: the server sends `ping` as a request about every 10 seconds and closes the connection after about 30 seconds without a response, so the client answers it. A new session stays in `creating` until the first message is dispatched on its `defaultChat`, and `session/ready` follows, so the client sends the first message without waiting for `session/ready`. In a Git repository the Claude agent defaults to an isolated worktree beside the folder, which fails when the parent directory is not writable, so sessions are created with the `isolation: "folder"` config value. A turn ends with `chat/turnComplete` or `chat/error`.
+   - Alternative: manual URL, port, and token entry only; rejected because VS Code already runs an agent host in the same environment and the user would have to copy a token from a file.
+
+10. **Model selection and visibility.** The model list comes from `agents[].models` (`SessionModelInfo`) in the root state and is refreshed by `root/agentsChanged`; models with `policyState: disabled` are hidden. A QuickPick shows each model's `name` and `vendor`. The chosen `{ id }` is sent as `Message.model` on every message, because `createSession` has no model field, and the last choice per provider is kept in `globalState`, not in settings. The status bar shows the agent `displayName`, model `name`, and `vendor`, labeled as reported by the agent host, and switches to `chat/usage`'s `usage.model` when it differs. Alternative: let the agent host pick the model; rejected because the host's default can route to an account the user cannot use, as observed with Claude below.
 
 ## Risks / Trade-offs
 
@@ -45,8 +57,17 @@ The extension host is a Node process with no direct audio capture, playback, or 
 - [VOICEVOX latency can delay replies] → Sentence-level streaming synthesis and a prefetch of the next sentence.
 - [Echo: the microphone may hear the TTS output and falsely trigger barge-in] → Require a minimum speech duration and recommend headphones; use echo cancellation constraints on capture.
 - [AHP is new and may change] → Isolate it in `ahp/` behind an interface.
+- [The local endpoint registry is described only in a document inside the VS Code source tree, with no stability promise for third-party readers] → Keep the registry reader in `ahp/`, ignore entries with an unknown `schemaVersion`, and fall back to the "no local agent host" error that points to the `manual` mode.
+- [The active `userDataPath` cannot always be resolved, for example with a custom `--user-data-dir`] → Search the candidates in decision 9 and point to the `manual` mode when none has a live entry.
+- [Editor-owned agent hosts publish Unix domain socket or Windows named pipe endpoints, not TCP] → Support both endpoint types; verify on desktop VS Code as well as in the dev container, where only a TCP endpoint was observed.
+- [Publishing a registry entry is optional, so an agent host may run without one] → Same "no local agent host" error and `manual` fallback.
+- [Connection tokens are secrets] → Never log or display a token, and keep the `manual` token in `SecretStorage`.
+- [AHP has no field for the account or billing behind a model; `vendor` is whatever the provider reports] → Show `vendor` labeled as reported by the agent host and show `chat/error` messages as received.
+- [The Claude agent routes to Copilot by default while the user is signed in to GitHub, and its native Anthropic models appear only when the agent host process has `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` in its environment] → Model selection (decision 10) lets the user pick an Anthropic model; the README points to VS Code's agent harness documentation for authentication.
+- [Codex's sandbox (`bwrap`) cannot create user namespaces inside a default Docker container, so Codex turns fail there] → Report the `chat/error` message; dev container settings that allow it are outside the extension.
 
 ## Open Questions
 
 - Exact AHP message shapes for sending user messages, streaming replies, and cancelling a turn; resolved by reading the AHP specification at implementation start.
+- Which sessions `listSessions` returns: against the dev container agent host it returned no items while VS Code had a Codex session, so whether resumable channels need another source is resolved at implementation start.
 - Which languages ship at launch besides English and Japanese.

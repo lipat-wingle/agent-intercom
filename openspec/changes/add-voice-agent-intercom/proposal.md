@@ -6,7 +6,9 @@ Developers working with AI coding agents must type every instruction and read ev
 
 ## What Changes
 
-- Add connection management for an AHP server (WebSocket `ws://` / `wss://` URL and port), including provider discovery, creating a new channel (session) with working directories, and resuming an existing channel chosen from `listSessions`.
+- Add connection management for an AHP server, including provider discovery, creating a new channel (session) with working directories, and resuming an existing channel chosen from `listSessions`.
+- Connect by default, with no user input, to the agent host that VS Code already runs in the same environment, found through VS Code's local endpoint registry. Also offer a manual connection (WebSocket `ws://` / `wss://` URL, port, and a connection token kept in secret storage) for an agent host started with `code agent host` elsewhere.
+- Let the user choose the agent's model from the models the agent host reports, and show the agent, model, and reported vendor while a channel is attached.
 - Add a TTS capability behind an adapter interface. The MVP ships a VOICEVOX adapter only (address, port, speaker list from `/speakers`, speaker preview).
 - Add an STT capability behind an adapter interface. The MVP ships an OS-standard STT adapter only.
 - Add audio settings: selected TTS, speaker, output volume; selected STT, microphone, input gain.
@@ -36,4 +38,5 @@ None. `openspec/specs/` is empty.
 - New code under `src/` (currently only a stub `extension.ts`): AHP client, TTS/STT adapters, conversation controller, selection watcher, settings, UI.
 - `package.json` `contributes` (commands, configuration, views) and likely new runtime dependencies (a WebSocket client; audio capture/playback). Choices are in `design.md`.
 - External systems: an AHP server and a VOICEVOX engine reachable over the network.
+- Reads VS Code's local endpoint registry (`<userDataPath>/agent-host/local-endpoint/entries/`), which holds connection tokens for local agent hosts.
 - Open assumptions are recorded in `design.md`.
