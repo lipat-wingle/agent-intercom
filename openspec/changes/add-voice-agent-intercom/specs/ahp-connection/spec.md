@@ -132,7 +132,7 @@ The system SHALL let the user choose a model from the selected provider's models
 #### Scenario: Models listed
 
 - **WHEN** the user creates a channel and the provider reports models
-- **THEN** the system lists each model with its name and reported vendor and uses the chosen model for the channel's messages
+- **THEN** the system lists each model with its name and model source and uses the chosen model for the channel's messages
 
 #### Scenario: No models reported
 
@@ -146,12 +146,22 @@ The system SHALL let the user choose a model from the selected provider's models
 
 ### Requirement: Agent and model visibility
 
-The system SHALL show, while a channel is attached, the agent's display name, the chosen model's name, and the vendor the agent host reports for the model, marked as reported by the agent host. When `chat/usage` reports a model that differs from the shown one, the system SHALL show the reported model.
+The system SHALL show, while a channel is attached, the agent's display name, the chosen model's name, and the model's source, marked as reported by the agent host. The model source SHALL be the model's `vendor` when present, otherwise its `_meta.modelGroupId`, and SHALL be omitted when neither is present. When `chat/usage` reports a model that differs from the shown one, the system SHALL show the reported model.
 
 #### Scenario: Status shown
 
 - **WHEN** a channel is attached with a chosen model
-- **THEN** the status bar shows the agent, the model, and the reported vendor
+- **THEN** the status bar shows the agent, the model, and the model source
+
+#### Scenario: No vendor reported
+
+- **WHEN** the chosen model has no `vendor` and has `_meta.modelGroupId` `anthropic`
+- **THEN** the model source is shown as `anthropic`
+
+#### Scenario: No model source
+
+- **WHEN** the chosen model has neither `vendor` nor `_meta.modelGroupId`
+- **THEN** the status bar shows the agent and the model without a model source
 
 #### Scenario: Agent turn fails
 
