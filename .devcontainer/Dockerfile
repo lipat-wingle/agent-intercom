@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/typescript-node:5-26-bookworm@sha256:621f218f22c2ad132a715c26f64b13bfe030ada64d64d6dcaa50a5dbcbcb3203
+FROM mcr.microsoft.com/devcontainers/typescript-node:5-26-bookworm@sha256:37a0de6c51d0154ff7035b7471780b379286637207359e1b852704891452bdbd
 
 # Virtual display and libraries required to run extension tests with @vscode/test-electron
 RUN apt-get update \
