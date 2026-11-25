@@ -9,7 +9,7 @@ Every PR in this grouping follows these rules:
 3. A PR does not mix changes that keep behavior with changes that alter it. Tests for a behavior change go in the same PR.
 4. Each PR lists the PRs that must merge before it. Dependencies do not form cycles.
 
-`agentIntercom.*` setting keys and secret-storage keys count as irreversible because users keep their values in `settings.json` and secret storage. Each settings group is declared in the PR that first uses it.
+`agentIntercom.*` setting keys, secret-storage keys, and `globalState` keys count as irreversible because users keep their values in `settings.json`, secret storage, and `globalState`. Each settings group is declared in the PR that first uses it.
 
 | PR  | Tasks                | Behavior | Reversibility                                                                                                                                                                                             | Depends on       |
 | --- | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
