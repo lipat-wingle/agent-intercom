@@ -154,6 +154,11 @@ The system SHALL let the user choose a model from the selected provider's models
 - **WHEN** a `root/agentsChanged` action removes the chosen model or sets its `policyState` to `disabled` while a channel is attached
 - **THEN** the system tells the user and asks for another model before sending the next message
 
+#### Scenario: No usable model while attached
+
+- **WHEN** the chosen model is removed or disabled while a channel is attached and the provider offers no other model that is not disabled
+- **THEN** the system tells the user that no usable model is available and sends no further message
+
 ### Requirement: Agent and model visibility
 
 The system SHALL show, while a channel is attached, the agent's display name, the chosen model's name, and the model's source, marked as reported by the agent host. The model source SHALL be the model's `vendor` when present, otherwise its `_meta.modelGroupId`, and SHALL be omitted when neither is present.
@@ -162,6 +167,11 @@ The system SHALL show, while a channel is attached, the agent's display name, th
 
 - **WHEN** a channel is attached with a chosen model
 - **THEN** the status bar shows the agent, the model, and the model source
+
+#### Scenario: Agent host default in use
+
+- **WHEN** a channel is attached with "Agent host default"
+- **THEN** the status bar shows the agent and "Agent host default" as the model
 
 #### Scenario: No vendor reported
 
