@@ -44,7 +44,7 @@ Merge order: P1 → P4 → P5 → P8 → P6 → P18 → P7 → P9 → P10 → P1
 Reverting:
 
 - Revert dependent PRs before the PR they depend on.
-- Reverting an irreversible PR does not remove values users already stored under its setting keys. A later PR that uses those keys must keep their names, types, and meaning.
+- Reverting an irreversible PR does not remove values users already stored under its setting, secret-storage, or `globalState` keys. A later PR that uses those keys must keep their names, types, and meaning.
 - The audio webview is introduced in P9 (4.2). Reverting P9 requires reverting P10, P11, P12, P13, P14, P15, P16, P17, and P19 first.
 - Reverting P18 requires reverting P13, P14, P15, P16, P17, and P19 first.
 
