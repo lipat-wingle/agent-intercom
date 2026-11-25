@@ -59,7 +59,7 @@ Reverting:
 - [ ] 2.1c (P11) Declare the STT fields (STT engine, microphone, input level) and the conversation language of `agentIntercom.*` configuration in `package.json` (with defaults and range/enum validation), document the settings in README.md, and verify the settings UI shows them
 - [ ] 2.1d (P13) Declare the start prompt field of `agentIntercom.*` configuration in `package.json` (with its default), document the setting in README.md, and verify the settings UI shows it
 - [ ] 2.1e (P16) Declare the automatic selection sharing field of `agentIntercom.*` configuration in `package.json` (with its default), document the setting in README.md, and verify the settings UI shows it
-- [ ] 2.2a (P6) Implement a typed config reader with validation for the AHP settings and verify unit tests show that, in the `manual` mode, a malformed URL scheme, a URL containing a port, or AHP port 70000 is reported as invalid
+- [ ] 2.2a (P6) Implement a typed config reader with validation for the AHP settings and verify unit tests show that, in the `manual` mode, a malformed URL scheme, a URL containing a port, or AHP port 70000 is reported as invalid, and that in the `local` mode AHP port 70000 is not reported
 - [ ] 2.2b (P9) Extend the typed config reader with validation for the TTS settings and verify unit tests show that an out-of-range volume falls back to the default with an error
 - [ ] 2.2c (P11) Extend the typed config reader with validation for the STT settings and the conversation language
 - [ ] 2.2d (P13) Extend the typed config reader with the start prompt setting
