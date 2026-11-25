@@ -144,6 +144,11 @@ The system SHALL let the user choose a model from the selected provider's models
 - **WHEN** the provider reports no models
 - **THEN** the system offers only "Agent host default", sends messages without `Message.model`, and says the agent host chooses the model
 
+#### Scenario: All models disabled
+
+- **WHEN** the provider reports models and every one has `policyState` `disabled`
+- **THEN** the system tells the user that no usable model is available and does not create or resume the channel
+
 #### Scenario: Chosen model removed
 
 - **WHEN** a `root/agentsChanged` action removes the chosen model while a channel is attached
