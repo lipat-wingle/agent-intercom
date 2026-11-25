@@ -37,6 +37,6 @@ None. `openspec/specs/` is empty.
 
 - New code under `src/` (currently only a stub `extension.ts`): AHP client, TTS/STT adapters, conversation controller, selection watcher, settings, UI.
 - `package.json` `contributes` (commands, configuration, views) and likely new runtime dependencies (a WebSocket client; audio capture/playback). Choices are in `design.md`.
-- External systems: an AHP server and a VOICEVOX engine reachable over the network.
+- External systems: an AHP server on the same machine (Unix domain socket, Windows named pipe, or TCP) or reachable over the network, and a VOICEVOX engine reachable over the network.
 - Reads VS Code's local endpoint registry (`<userDataPath>/agent-host/local-endpoint/entries/`), which holds connection tokens for local agent hosts.
 - Open assumptions are recorded in `design.md`.
