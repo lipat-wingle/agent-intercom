@@ -156,7 +156,7 @@ The system SHALL let the user choose a model from the selected provider's models
 
 ### Requirement: Agent and model visibility
 
-The system SHALL show, while a channel is attached, the agent's display name, the chosen model's name, and the model's source, marked as reported by the agent host. The model source SHALL be the model's `vendor` when present, otherwise its `_meta.modelGroupId`, and SHALL be omitted when neither is present. When `chat/usage` reports a model that differs from the shown one, the system SHALL show the reported model.
+The system SHALL show, while a channel is attached, the agent's display name, the chosen model's name, and the model's source, marked as reported by the agent host. The model source SHALL be the model's `vendor` when present, otherwise its `_meta.modelGroupId`, and SHALL be omitted when neither is present.
 
 #### Scenario: Status shown
 

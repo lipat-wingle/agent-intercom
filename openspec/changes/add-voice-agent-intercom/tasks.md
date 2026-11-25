@@ -74,7 +74,7 @@ Reverting:
 - [ ] 3.4 Implement local agent host discovery from the VS Code local endpoint registry (user data directory candidates, `schemaVersion` 2 and file name validation, dead PID filtering, deduplication, TCP and socket endpoints) and verify unit tests with fixture registries, including a missing registry and stale entries
 - [ ] 3.5 Add set-token and clear-token commands that keep the `manual` mode connection token in `SecretStorage` and verify tests show the token is sent on `manual` connections, not sent after clearing, and never written to settings or logs
 - [ ] 3.6 (P18) Implement model selection (QuickPick of the provider's models with name and model source (`vendor`, else `_meta.modelGroupId`), hiding `policyState: disabled`, "Agent host default" when none are reported, a "no usable model" error without creating or resuming the channel when all are disabled, Select model command, last choice per provider in `globalState`, preselected only while still offered, `Message.model` on every message, re-selection when `root/agentsChanged` removes or disables the chosen model) and verify unit tests cover each case
-- [ ] 3.7 (P18) Show the agent, model, and model source in the status bar while a channel is attached, update it from `chat/usage`, and show `chat/error` messages, and verify unit tests cover the shown text with `vendor`, with only `_meta.modelGroupId`, and with neither, and an authentication error
+- [ ] 3.7 (P18) Show the agent, model, and model source in the status bar while a channel is attached, and show `chat/error` messages, and verify unit tests cover the shown text with `vendor`, with only `_meta.modelGroupId`, and with neither, and an authentication error
 
 ## 4. TTS
 
