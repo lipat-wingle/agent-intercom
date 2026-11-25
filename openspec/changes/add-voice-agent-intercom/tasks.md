@@ -29,22 +29,24 @@ Every PR in this grouping follows these rules:
 | P14 | 6.1b, 6.3            | Alters   | Reversible                                                                                                                                                                                                | P6, P9, P11, P18 |
 | P15 | 6.4                  | Alters   | Reversible                                                                                                                                                                                                | P14              |
 | P16 | 2.1e, 2.2e, 7.1, 7.2 | Alters   | Irreversible: automatic selection sharing setting key. First use: selection attachment (on) and the Yes/No dialog (off)                                                                                   | P14              |
-| P17 | 8.1, 8.2, 8.3        | Keeps    | Reversible                                                                                                                                                                                                | P1–P16, P18      |
-| P18 | 3.6, 3.7             | Alters   | Irreversible: last chosen model per provider in `globalState`. First use: the model QuickPick when creating or resuming a channel and the Select model command                                            | P6               |
+| P17 | 8.1, 8.2, 8.3        | Keeps    | Reversible                                                                                                                                                                                                | P1–P16, P18, P19 |
+| P18 | 3.6                  | Alters   | Irreversible: last chosen model per provider in `globalState`. First use: the model QuickPick when creating or resuming a channel and the Select model command                                            | P6               |
+| P19 | 3.7                  | Alters   | Reversible                                                                                                                                                                                                | P14, P18         |
 
-Merge order: P1 → P4 → P5 → P8 → P6 → P18 → P7 → P9 → P10 → P11 → P12 → P13 → P14 → P15 → P16 → P17, with P2 and P3 merged before P6.
+Merge order: P1 → P4 → P5 → P8 → P6 → P18 → P7 → P9 → P10 → P11 → P12 → P13 → P14 → P19 → P15 → P16 → P17, with P2 and P3 merged before P6.
 
 - P1, P2, and P3 can merge in any order. P4, P5, and P8 can merge in any order after P1.
 - P7, P10, P12, and P13 can merge at any point after the PRs they depend on.
 - P15 and P16 can merge in either order.
 - P18 can merge at any point after P6 and before P13 and P14.
+- P19 can merge at any point after P14.
 
 Reverting:
 
 - Revert dependent PRs before the PR they depend on.
 - Reverting an irreversible PR does not remove values users already stored under its setting keys. A later PR that uses those keys must keep their names, types, and meaning.
 - The audio webview is introduced in P9 (4.2). Reverting P9 requires reverting P11, P12, P13, P14, P15, and P16 first.
-- Reverting P18 requires reverting P13, P14, P15, and P16 first.
+- Reverting P18 requires reverting P13, P14, P15, P16, and P19 first.
 
 ## 1. Foundations
 
@@ -73,8 +75,8 @@ Reverting:
 - [ ] 3.3 Add the "Test AHP connection" command for the selected connection mode, document the `local` mode and the `manual` setup with `code agent host` in README.md, and verify success and failure messages in tests
 - [ ] 3.4 Implement local agent host discovery from the VS Code local endpoint registry (user data directory candidates, `schemaVersion` 2 and file name validation, dead PID filtering, deduplication, TCP and socket endpoints) and verify unit tests with fixture registries, including a missing registry and stale entries
 - [ ] 3.5 Add set-token and clear-token commands that keep the `manual` mode connection token in `SecretStorage` and verify tests show the token is sent on `manual` connections, not sent after clearing, and never written to settings or logs
-- [ ] 3.6 (P18) Implement model selection (QuickPick of the provider's models with name and model source (`vendor`, else `_meta.modelGroupId`), hiding `policyState: disabled`, "Agent host default" when none are reported, a "no usable model" error without creating or resuming the channel when all are disabled, Select model command, last choice per provider in `globalState`, preselected only while still offered, `Message.model` on every message, re-selection when `root/agentsChanged` removes or disables the chosen model) and verify unit tests cover each case
-- [ ] 3.7 (P18) Show the agent, model, and model source in the status bar while a channel is attached, and show `chat/error` messages, and verify unit tests cover the shown text with `vendor`, with only `_meta.modelGroupId`, and with neither, and an authentication error
+- [ ] 3.6 (P18) Implement model selection (QuickPick of the provider's models with name and model source (`vendor`, else `_meta.modelGroupId`), hiding `policyState: disabled`, "Agent host default" when none are reported, a "no usable model" error without creating or resuming the channel when all are disabled, Select model command, last choice per provider in `globalState`, preselected only while still offered, the chosen model supplied for `Message.model`, re-selection when `root/agentsChanged` removes or disables the chosen model) and verify unit tests cover each case
+- [ ] 3.7 (P19) Show the agent, model, and model source in the status bar while a channel is attached, and show `chat/error` messages, and verify unit tests cover the shown text with `vendor`, with only `_meta.modelGroupId`, and with neither, and an authentication error
 
 ## 4. TTS
 
@@ -92,8 +94,8 @@ Reverting:
 
 - [ ] 6.1a (P5) Implement the conversation controller state machine (not ready, ready, voice on/off) and verify unit tests cover leaving the ready state with voice off when the AHP connection is lost, and turning voice off while staying ready when the TTS engine or STT fails or the audio webview is closed
 - [ ] 6.1b (P14) Add a Toggle voice command enabled through a ready context key and verify unit tests cover toggle availability
-- [ ] 6.2 Send the start prompt on new sessions only, rendering the editable template, and verify tests for new, edited, and resumed sessions and that the default template asks the agent to ask one question at a time and wait for the answer
-- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, cancel the agent's turn on AHP or, when it cannot be cancelled, silence the rest of the turn and send the new message after it ends, keep received text in history) and verify unit tests with fake engines
+- [ ] 6.2 Send the start prompt on new sessions only, rendering the editable template, and verify tests for new, edited, and resumed sessions and that the default template asks the agent to ask one question at a time and wait for the answer, and that the start prompt carries the chosen model as `Message.model`
+- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, cancel the agent's turn on AHP or, when it cannot be cancelled, silence the rest of the turn and send the new message after it ends, keep received text in history) and verify unit tests with fake engines, including that every sent message carries the chosen model as `Message.model`
 - [ ] 6.4 Implement the toggleable conversation log panel (hidden by default) and verify it replays history when opened
 
 ## 7. Editor selection context
