@@ -132,7 +132,7 @@ The system SHALL let the user resume an existing channel chosen from the result 
 
 ### Requirement: Model selection
 
-The system SHALL let the user choose a model from the selected provider's models in the AHP root state when creating or resuming a channel and through a Select model command while ready. It SHALL send the chosen model as `Message.model` with every message and SHALL remember the last chosen model per provider. It SHALL NOT offer models whose `policyState` is `disabled`.
+The system SHALL let the user choose a model from the selected provider's models in the AHP root state when creating or resuming a channel and through a Select model command while ready. It SHALL send the chosen model as `Message.model` with every message and SHALL remember the last chosen model per provider, preselecting it only while the provider still offers it. It SHALL NOT offer models whose `policyState` is `disabled`.
 
 #### Scenario: Models listed
 
@@ -151,7 +151,7 @@ The system SHALL let the user choose a model from the selected provider's models
 
 #### Scenario: Chosen model removed
 
-- **WHEN** a `root/agentsChanged` action removes the chosen model while a channel is attached
+- **WHEN** a `root/agentsChanged` action removes the chosen model or sets its `policyState` to `disabled` while a channel is attached
 - **THEN** the system tells the user and asks for another model before sending the next message
 
 ### Requirement: Agent and model visibility
