@@ -55,9 +55,9 @@ The system SHALL connect to an AHP server in the connection mode selected in set
 - **WHEN** the server cannot be reached or the handshake fails
 - **THEN** the system reports the connection as failed with the failure reason and does not enter a conversation-ready state
 
-### Requirement: Manual connection token
+### Requirement: Connection tokens
 
-The system SHALL let the user set and clear the connection token for the `manual` mode through commands, SHALL store it in VS Code secret storage, and SHALL NOT write it to settings, logs, or the conversation log.
+The system SHALL let the user set and clear the connection token for the `manual` mode through commands, and SHALL store it in VS Code secret storage. In either connection mode, the system SHALL NOT write a connection token, including one inside a connection URL, to settings, logs, error messages, or the conversation log.
 
 #### Scenario: Token set
 
@@ -68,6 +68,11 @@ The system SHALL let the user set and clear the connection token for the `manual
 
 - **WHEN** the user runs the clear-token command
 - **THEN** later `manual` connections send no token
+
+#### Scenario: Local connection fails
+
+- **WHEN** a `local` connection to an endpoint with a connection token fails
+- **THEN** the failure reason shown and logged does not contain the token
 
 ### Requirement: Connection loss
 
