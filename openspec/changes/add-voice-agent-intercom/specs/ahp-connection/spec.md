@@ -33,7 +33,7 @@ The system SHALL connect to an AHP server in the connection mode selected in set
 #### Scenario: Unsupported URL scheme
 
 - **WHEN** the connection mode is `manual` and the configured URL does not start with `ws://` or `wss://`
-- **THEN** the system refuses to connect and shows an error naming the invalid URL
+- **THEN** the system refuses to connect and shows an error naming the URL setting without showing its value
 
 #### Scenario: Invalid port
 
