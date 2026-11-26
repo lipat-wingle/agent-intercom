@@ -18,7 +18,7 @@ export interface SttEvents {
   /** The recognizer finalized an utterance. Not called when nothing was recognized. */
   onTranscript(text: string): void;
   /**
-   * Recognition failed, including denied microphone permission or a lost microphone.
+   * Recognition failed after `start` resolved, for example because the microphone was lost.
    * The engine has already stopped listening, calls no further callback, and can be started again.
    */
   onError(error: Error): void;
@@ -27,7 +27,8 @@ export interface SttEvents {
 export interface SttEngine {
   /**
    * Starts listening and reports results through `events`. Resolves with whether the default microphone replaced the selected one.
-   * Rejects when listening cannot start, including when the engine is already listening.
+   * Rejects when listening cannot start, including denied microphone permission and when the engine is already listening.
+   * Such failures are reported only through this rejection, not through `onError`.
    */
   start(options: SttStartOptions, events: SttEvents): Promise<SttStartResult>;
 
