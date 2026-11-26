@@ -3,7 +3,7 @@ export interface SttStartOptions {
   readonly language: string;
   /** Selected microphone device id. The default microphone is used when omitted or unavailable. */
   readonly deviceId?: string;
-  /** Input level (gain) applied to captured audio. */
+  /** Linear gain (0 or greater) applied to captured audio. `1` leaves the level unchanged. */
   readonly inputLevel: number;
 }
 
