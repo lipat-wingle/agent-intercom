@@ -22,9 +22,12 @@ export interface SttEvents {
 }
 
 export interface SttEngine {
-  /** Starts listening and reports results through `events`. Resolves with whether the default microphone replaced the selected one. Rejects when listening cannot start. */
+  /**
+   * Starts listening and reports results through `events`. Resolves with whether the default microphone replaced the selected one.
+   * Rejects when listening cannot start, including when the engine is already listening.
+   */
   start(options: SttStartOptions, events: SttEvents): Promise<SttStartResult>;
 
-  /** Stops listening. */
+  /** Stops listening. No `events` callback is called after the returned promise resolves. */
   stop(): Promise<void>;
 }
