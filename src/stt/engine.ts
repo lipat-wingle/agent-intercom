@@ -34,7 +34,8 @@ export interface SttEngine {
 
   /**
    * Stops listening. Can be called at any time and resolves immediately when the engine is not listening.
-   * When `start` is still pending, listening does not begin and that `start` rejects.
+   * When `start` is still pending, listening does not begin and that `start` rejects with a `DOMException` named `AbortError`,
+   * which is not a start failure.
    * No `events` callback is called after the returned promise resolves.
    */
   stop(): Promise<void>;
