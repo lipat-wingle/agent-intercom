@@ -32,6 +32,10 @@ export interface SttEngine {
    */
   start(options: SttStartOptions, events: SttEvents): Promise<SttStartResult>;
 
-  /** Stops listening. No `events` callback is called after the returned promise resolves. */
+  /**
+   * Stops listening. Can be called at any time and resolves immediately when the engine is not listening.
+   * When `start` is still pending, listening does not begin and that `start` rejects.
+   * No `events` callback is called after the returned promise resolves.
+   */
   stop(): Promise<void>;
 }
