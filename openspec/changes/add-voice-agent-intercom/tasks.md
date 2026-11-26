@@ -9,39 +9,44 @@ Every PR in this grouping follows these rules:
 3. A PR does not mix changes that keep behavior with changes that alter it. Tests for a behavior change go in the same PR.
 4. Each PR lists the PRs that must merge before it. Dependencies do not form cycles.
 
-`agentIntercom.*` setting keys count as irreversible because users keep their values in `settings.json`. Each settings group is declared in the PR that first uses it.
+`agentIntercom.*` setting keys, secret-storage keys, and `globalState` keys count as irreversible because users keep their values in `settings.json`, secret storage, and `globalState`. Each settings group is declared in the PR that first uses it.
 
-| PR  | Tasks                | Behavior | Reversibility                                                                                                               | Depends on  |
-| --- | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| P1  | 1.2                  | Keeps    | Reversible                                                                                                                  | None        |
-| P2  | 1.3                  | Keeps    | Reversible                                                                                                                  | None        |
-| P3  | 2.3                  | Keeps    | Reversible                                                                                                                  | None        |
-| P4  | 1.1, 3.1             | Keeps    | Reversible                                                                                                                  | P1          |
-| P5  | 6.1a                 | Keeps    | Reversible                                                                                                                  | P1          |
-| P6  | 2.1a, 2.2a, 3.2      | Alters   | Irreversible: AHP URL and port setting keys. First use: Connect, Create channel, and Resume channel commands                | P3, P4, P5  |
-| P7  | 3.3                  | Alters   | Reversible                                                                                                                  | P6          |
-| P8  | 4.1                  | Keeps    | Reversible                                                                                                                  | P1          |
-| P9  | 2.1b, 2.2b, 4.2, 4.3 | Alters   | Irreversible: TTS and VOICEVOX setting keys. First use: output device selection, volume, and speaker selection with preview | P2, P3, P8  |
-| P10 | 4.4                  | Alters   | Reversible                                                                                                                  | P9          |
-| P11 | 2.1c, 2.2c, 5.1      | Alters   | Irreversible: STT and conversation language setting keys. First use: microphone selection and recognition language          | P2, P3, P9  |
-| P12 | 5.2                  | Alters   | Reversible                                                                                                                  | P11         |
-| P13 | 2.1d, 2.2d, 6.2      | Alters   | Irreversible: start prompt setting key. First use: sending the start prompt on a new session                                | P6, P11     |
-| P14 | 6.1b, 6.3            | Alters   | Reversible                                                                                                                  | P6, P9, P11 |
-| P15 | 6.4                  | Alters   | Reversible                                                                                                                  | P14         |
-| P16 | 2.1e, 2.2e, 7.1, 7.2 | Alters   | Irreversible: automatic selection sharing setting key. First use: selection attachment (on) and the Yes/No dialog (off)     | P14         |
-| P17 | 8.1, 8.2, 8.3        | Keeps    | Reversible                                                                                                                  | P1–P16      |
+| PR  | Tasks                | Behavior | Reversibility                                                                                                                                                                                             | Depends on       |
+| --- | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| P1  | 1.2                  | Keeps    | Reversible                                                                                                                                                                                                | None             |
+| P2  | 1.3                  | Keeps    | Reversible                                                                                                                                                                                                | None             |
+| P3  | 2.3                  | Keeps    | Reversible                                                                                                                                                                                                | None             |
+| P4  | 1.1, 3.1, 3.4        | Keeps    | Reversible                                                                                                                                                                                                | P1               |
+| P5  | 6.1a                 | Keeps    | Reversible                                                                                                                                                                                                | P1               |
+| P6  | 2.1a, 2.2a, 3.2, 3.5 | Alters   | Irreversible: AHP connection mode, URL, and port setting keys, and the connection token secret-storage key. First use: Connect (local and manual), Create channel, Resume channel, and set-token commands | P3, P4, P5       |
+| P7  | 3.3                  | Alters   | Reversible                                                                                                                                                                                                | P6               |
+| P8  | 4.1                  | Keeps    | Reversible                                                                                                                                                                                                | P1               |
+| P9  | 2.1b, 2.2b, 4.2, 4.3 | Alters   | Irreversible: TTS and VOICEVOX setting keys. First use: output device selection, volume, and speaker selection with preview                                                                               | P2, P3, P8       |
+| P10 | 4.4                  | Alters   | Reversible                                                                                                                                                                                                | P9               |
+| P11 | 2.1c, 2.2c, 5.1      | Alters   | Irreversible: STT and conversation language setting keys. First use: microphone selection and recognition language                                                                                        | P2, P3, P9       |
+| P12 | 5.2                  | Alters   | Reversible                                                                                                                                                                                                | P11              |
+| P13 | 2.1d, 2.2d, 6.2      | Alters   | Irreversible: start prompt setting key. First use: sending the start prompt on a new session                                                                                                              | P6, P11, P18     |
+| P14 | 6.1b, 6.3            | Alters   | Reversible                                                                                                                                                                                                | P6, P9, P11, P18 |
+| P15 | 6.4                  | Alters   | Reversible                                                                                                                                                                                                | P14              |
+| P16 | 2.1e, 2.2e, 7.1, 7.2 | Alters   | Irreversible: automatic selection sharing setting key. First use: selection attachment (on) and the Yes/No dialog (off)                                                                                   | P14              |
+| P17 | 8.1, 8.2, 8.3        | Keeps    | Reversible                                                                                                                                                                                                | P1–P16, P18, P19 |
+| P18 | 3.6                  | Alters   | Irreversible: last chosen model per provider in `globalState`. First use: the model QuickPick when creating or resuming a channel and the Select model command                                            | P6               |
+| P19 | 3.7                  | Alters   | Reversible                                                                                                                                                                                                | P14, P18         |
 
-Merge order: P1 → P4 → P5 → P8 → P6 → P7 → P9 → P10 → P11 → P12 → P13 → P14 → P15 → P16 → P17, with P2 and P3 merged before P6.
+Merge order: P1 → P4 → P5 → P8 → P6 → P18 → P7 → P9 → P10 → P11 → P12 → P13 → P14 → P19 → P15 → P16 → P17, with P2 and P3 merged before P6.
 
 - P1, P2, and P3 can merge in any order. P4, P5, and P8 can merge in any order after P1.
 - P7, P10, P12, and P13 can merge at any point after the PRs they depend on.
 - P15 and P16 can merge in either order.
+- P18 can merge at any point after P6 and before P13 and P14.
+- P19 can merge at any point after P14.
 
 Reverting:
 
 - Revert dependent PRs before the PR they depend on.
-- Reverting an irreversible PR does not remove values users already stored under its setting keys. A later PR that uses those keys must keep their names, types, and meaning.
-- The audio webview is introduced in P9 (4.2). Reverting P9 requires reverting P11, P12, P13, P14, P15, and P16 first.
+- Reverting an irreversible PR does not remove values users already stored under its setting, secret-storage, or `globalState` keys. A later PR that uses those keys must keep their names, types, and meaning.
+- The audio webview is introduced in P9 (4.2). Reverting P9 requires reverting P10, P11, P12, P13, P14, P15, P16, P17, and P19 first.
+- Reverting P18 requires reverting P13, P14, P15, P16, P17, and P19 first.
 
 ## 1. Foundations
 
@@ -51,12 +56,12 @@ Reverting:
 
 ## 2. Settings and localization
 
-- [ ] 2.1a (P6) Declare the AHP fields (AHP URL and port) of `agentIntercom.*` configuration in `package.json` (with defaults and range/enum validation), document the settings in README.md, and verify the settings UI shows them
+- [ ] 2.1a (P6) Declare the AHP fields (connection mode with default `local`, AHP URL and port) of `agentIntercom.*` configuration in `package.json` (with defaults and range/enum validation), document the settings in README.md, and verify the settings UI shows them
 - [ ] 2.1b (P9) Declare the TTS fields (TTS engine, output speaker, volume, VOICEVOX address, port, and speaker) of `agentIntercom.*` configuration in `package.json` (with defaults and range/enum validation), document the settings in README.md, and verify the settings UI shows them
 - [ ] 2.1c (P11) Declare the STT fields (STT engine, microphone, input level) and the conversation language of `agentIntercom.*` configuration in `package.json` (with defaults and range/enum validation), document the settings in README.md, and verify the settings UI shows them
 - [ ] 2.1d (P13) Declare the start prompt field of `agentIntercom.*` configuration in `package.json` (with its default), document the setting in README.md, and verify the settings UI shows it
 - [ ] 2.1e (P16) Declare the automatic selection sharing field of `agentIntercom.*` configuration in `package.json` (with its default), document the setting in README.md, and verify the settings UI shows it
-- [ ] 2.2a (P6) Implement a typed config reader with validation for the AHP settings and verify unit tests show that a malformed URL scheme, a URL containing a port, or AHP port 70000 is reported as invalid
+- [ ] 2.2a (P6) Implement a typed config reader with validation for the AHP settings and verify unit tests show that, in the `manual` mode, a malformed URL scheme, a URL containing a port, or AHP port 70000 is reported as invalid, and that in the `local` mode AHP port 70000 is not reported
 - [ ] 2.2b (P9) Extend the typed config reader with validation for the TTS settings and verify unit tests show that an out-of-range volume falls back to the default with an error
 - [ ] 2.2c (P11) Extend the typed config reader with validation for the STT settings and the conversation language
 - [ ] 2.2d (P13) Extend the typed config reader with the start prompt setting
@@ -65,9 +70,13 @@ Reverting:
 
 ## 3. AHP connection
 
-- [ ] 3.1 Implement the AHP client (connect, initialize, subscribe `ahp-root://`, `listSessions`) and verify unit tests against a fake WebSocket server
-- [ ] 3.2 Implement create-channel (provider, working directories defaulting to `environment.defaultDirectory`) and resume-channel flows with Connect, Create channel, Resume channel, and Disconnect commands and verify tests cover default and custom directories, empty lists, and Disconnect leaving the ready state with voice off without an error
-- [ ] 3.3 Add the "Test AHP connection" command, document AHP server setup in README.md, and verify success and failure messages in tests
+- [ ] 3.1 Implement the AHP client (connect over TCP or a Unix domain socket / Windows named pipe with an optional `?tkn=` connection token, initialize, answer the server's `ping` requests, subscribe `ahp-root://`, `listSessions`) and verify unit tests against a fake WebSocket server, including an HTTP 403 token rejection and a connection that stays open past 30 seconds of pings
+- [ ] 3.2 Implement the Connect command for the `local` mode (QuickPick when several live entries remain, "no local agent host" error) and the `manual` mode, and create-channel (provider, working directories defaulting to `defaultDirectory`, the `isolation: "folder"` config value, and channel creation that does not wait for `session/ready`) and resume-channel flows with Create channel, Resume channel, and Disconnect commands, and verify tests cover both modes, default and custom directories, empty lists, Disconnect leaving the ready state with voice off without an error, and a failed `local` connection showing and logging no connection token, and verify manually that the `local` mode connects to the agent host VS Code runs in the dev container
+- [ ] 3.3 Add the "Test AHP connection" command for the selected connection mode, document the `local` mode and the `manual` setup with `code agent host` in README.md, and verify success and failure messages in tests
+- [ ] 3.4 Implement local agent host discovery from the VS Code local endpoint registry (user data directory candidates, `schemaVersion` 2 and file name validation, dead PID filtering, deduplication, TCP and socket endpoints) and verify unit tests with fixture registries, including a missing registry and stale entries
+- [ ] 3.5 Add set-token and clear-token commands that keep the `manual` mode connection token in `SecretStorage` and verify tests show the token is sent on `manual` connections, not sent after clearing, and never written to settings or logs
+- [ ] 3.6 (P18) Implement model selection (QuickPick of the provider's models with name and model source (`vendor`, else `_meta.modelGroupId`), hiding `policyState: disabled`, "Agent host default" when none are reported, a "no usable model" error without creating or resuming the channel when all are disabled, Select model command, last choice per provider in `globalState`, preselected only while still offered, the chosen model supplied for `Message.model`, re-selection when `root/agentsChanged` removes or disables the chosen model, and no further message when no usable model remains) and verify unit tests cover each case
+- [ ] 3.7 (P19) Show the agent, model, and model source in the status bar while a channel is attached, and show `chat/error` messages, and verify unit tests cover the shown text with `vendor`, with only `_meta.modelGroupId`, and with neither, and with "Agent host default", and an authentication error
 
 ## 4. TTS
 
@@ -85,8 +94,8 @@ Reverting:
 
 - [ ] 6.1a (P5) Implement the conversation controller state machine (not ready, ready, voice on/off) and verify unit tests cover leaving the ready state with voice off when the AHP connection is lost, and turning voice off while staying ready when the TTS engine or STT fails or the audio webview is closed
 - [ ] 6.1b (P14) Add a Toggle voice command enabled through a ready context key and verify unit tests cover toggle availability
-- [ ] 6.2 Send the start prompt on new sessions only, rendering the editable template, and verify tests for new, edited, and resumed sessions and that the default template asks the agent to ask one question at a time and wait for the answer
-- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, cancel the agent's turn on AHP or, when it cannot be cancelled, silence the rest of the turn and send the new message after it ends, keep received text in history) and verify unit tests with fake engines
+- [ ] 6.2 Send the start prompt on new sessions only, rendering the editable template, as the first message without waiting for `session/ready`, and verify tests for new, edited, and resumed sessions and that the default template asks the agent to ask one question at a time and wait for the answer, and that the start prompt carries the chosen model as `Message.model`
+- [ ] 6.3 Implement sentence-chunked speech and barge-in (cancel playback, drop queued text, cancel the agent's turn on AHP or, when it cannot be cancelled, silence the rest of the turn and send the new message after it ends, keep received text in history) and verify unit tests with fake engines, including that every sent message carries the chosen model as `Message.model`
 - [ ] 6.4 Implement the toggleable conversation log panel (hidden by default) and verify it replays history when opened
 
 ## 7. Editor selection context

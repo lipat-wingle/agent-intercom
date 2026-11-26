@@ -8,7 +8,7 @@ Defines the user-configurable settings of the extension and how they are validat
 
 ### Requirement: Configurable settings
 
-The system SHALL let the user configure: AHP URL and port; TTS engine, output speaker, volume; VOICEVOX address, port, speaker; STT engine, microphone, input level; start prompt; automatic selection sharing; and conversation language.
+The system SHALL let the user configure: AHP connection mode, and for the `manual` mode the AHP URL and port; TTS engine, output speaker, volume; VOICEVOX address, port, speaker; STT engine, microphone, input level; start prompt; automatic selection sharing; and conversation language. The `manual` mode connection token SHALL be kept in secret storage, not in settings, as the ahp-connection spec specifies.
 
 #### Scenario: Setting persisted
 
@@ -22,12 +22,17 @@ The system SHALL let the user configure: AHP URL and port; TTS engine, output sp
 
 ### Requirement: Setting validation
 
-The system SHALL NOT use an invalid stored value, including a malformed URL scheme and a port outside 1-65535. For an invalid AHP URL or AHP port it SHALL refuse to connect as the ahp-connection spec specifies. For any other invalid value it SHALL use the setting's default value instead and show an error naming the setting.
+The system SHALL NOT use an invalid stored value, including a malformed URL scheme and a port outside 1-65535. For an invalid AHP URL or AHP port in the `manual` mode it SHALL refuse to connect as the ahp-connection spec specifies. In the `local` mode it SHALL neither validate nor report the AHP URL and port. For any other invalid value it SHALL use the setting's default value instead and show an error naming the setting.
 
 #### Scenario: Invalid port
 
-- **WHEN** the stored AHP port is 70000
+- **WHEN** the connection mode is `manual` and the stored AHP port is 70000
 - **THEN** the system refuses to connect and shows an error naming the AHP port setting
+
+#### Scenario: Unused AHP port in the local mode
+
+- **WHEN** the connection mode is `local` and the stored AHP port is 70000
+- **THEN** the system connects in the `local` mode without an error about the AHP port setting
 
 #### Scenario: Other invalid value
 
