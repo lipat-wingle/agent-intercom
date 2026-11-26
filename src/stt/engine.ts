@@ -17,7 +17,10 @@ export interface SttEvents {
   onSpeechStart(): void;
   /** The recognizer finalized an utterance. Not called when nothing was recognized. */
   onTranscript(text: string): void;
-  /** Recognition failed, including denied microphone permission or a lost microphone. */
+  /**
+   * Recognition failed, including denied microphone permission or a lost microphone.
+   * The engine has already stopped listening, calls no further callback, and can be started again.
+   */
   onError(error: Error): void;
 }
 
