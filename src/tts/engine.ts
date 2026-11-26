@@ -1,4 +1,5 @@
 export interface TtsSpeaker {
+  /** The value to pass as `speakerId` to `synthesize`. */
   readonly id: string;
   readonly name: string;
 }
