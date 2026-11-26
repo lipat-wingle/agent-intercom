@@ -7,6 +7,11 @@ export interface SttStartOptions {
   readonly inputLevel: number;
 }
 
+export interface SttStartResult {
+  /** True when the selected microphone was unavailable and the default microphone is used instead. */
+  readonly fellBackToDefault: boolean;
+}
+
 export interface SttEvents {
   /** The user started speaking. */
   onSpeechStart(): void;
@@ -17,8 +22,8 @@ export interface SttEvents {
 }
 
 export interface SttEngine {
-  /** Starts listening and reports results through `events`. Rejects when listening cannot start. */
-  start(options: SttStartOptions, events: SttEvents): Promise<void>;
+  /** Starts listening and reports results through `events`. Resolves with whether the default microphone replaced the selected one. Rejects when listening cannot start. */
+  start(options: SttStartOptions, events: SttEvents): Promise<SttStartResult>;
 
   /** Stops listening. */
   stop(): Promise<void>;

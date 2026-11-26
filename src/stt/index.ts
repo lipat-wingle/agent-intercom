@@ -1,1 +1,1 @@
-export type { SttEngine, SttEvents, SttStartOptions } from './engine';
+export type { SttEngine, SttEvents, SttStartOptions, SttStartResult } from './engine';
