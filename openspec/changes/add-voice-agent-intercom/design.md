@@ -71,3 +71,18 @@ The extension host is a Node process with no direct audio capture, playback, or 
 - Exact AHP message shapes for sending user messages, streaming replies, and cancelling a turn; resolved by reading the AHP specification at implementation start.
 - Which sessions `listSessions` returns: against the dev container agent host it returned no items while VS Code had a Codex session, so whether resumable channels need another source is resolved at implementation start.
 - Which languages ship at launch besides English and Japanese.
+
+## Spike result (task 1.3)
+
+Run on 2026-11-29 with a temporary command that opened a webview panel with `retainContextWhenHidden`. The VS Code UI ran on Windows with Windows' desktop-app microphone access on and VS Code listed, and the extension host ran in a dev container.
+
+| Check                                        | Result                                            |
+| -------------------------------------------- | ------------------------------------------------- |
+| Audio playback (Web Audio tone)              | Worked                                            |
+| Microphone capture (`getUserMedia`)          | Failed with `NotAllowedError` (Permission denied) |
+| Speech recognition (Web Speech API, `ja-JP`) | Failed with `not-allowed`; the recognizer ended   |
+| Selected microphone and input level          | Not checked: no capture                           |
+| Capture and recognition while hidden         | Not checked: no capture                           |
+| Output device selection (`setSinkId`)        | Not checked                                       |
+
+Capture and the Web Speech API are denied in a VS Code webview in this setup even though the OS allows the microphone. The decision 3 assumption does not hold here, so the Risks entry on the Web Speech API applies: keep `SttEngine` and move capture and recognition out of the webview. This result covers only the dev container setup; desktop VS Code without a dev container was not run. Tasks 4.2 and 5.1 and the stt-recognition spec need revising before P9 and P11.
