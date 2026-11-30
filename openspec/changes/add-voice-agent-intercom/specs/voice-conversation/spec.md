@@ -95,7 +95,7 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 
 ### Requirement: Barge-in
 
-The system SHALL let the user accept input manually while a reply is being generated or spoken, through a command that is also shown in the status bar while input is not accepted. Doing so SHALL stop speaking and give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
+The system SHALL let the user accept input manually while a reply is being generated or spoken, through a command that is also shown in the status bar while input is not accepted. The command SHALL be unavailable while a recognized utterance waits to be sent. Doing so SHALL stop speaking and give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
 
 #### Scenario: User interrupts
 
