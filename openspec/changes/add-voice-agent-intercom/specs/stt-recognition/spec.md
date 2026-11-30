@@ -61,7 +61,7 @@ The system SHALL download the speech recognition model on first use when it is n
 #### Scenario: Download fails or is cancelled
 
 - **WHEN** the model download fails or the user cancels it
-- **THEN** the system keeps voice conversation off, stays ready, and shows an error naming the failure unless the user cancelled
+- **THEN** the system keeps voice conversation off, stays ready, and shows an error naming the failure unless the user cancelled; a download the system cancels, for example on a voice lock takeover or when leaving the ready state, shows only the notice its own scenario specifies
 
 #### Scenario: Model already downloaded
 
