@@ -40,7 +40,6 @@ Every PR in this grouping follows these rules:
 Merge order: P1 → P2 → P3 → P4 → P5 → P7 → P8 → P11 → P9 → P22 → P10 → P12 → P13 → P14 → P15 → P16 → P17 → P18 → P23 → P19 → P20 → P21, with P6 merged before P9.
 
 - P1, P2, and P6 can merge in any order. P7, P8, and P11 can merge in any order after P1.
-- P3 can merge at any point after P2, P4 at any point after P1 and P3, and P5 at any point after P4.
 - P10, P13, P15, and P16 can merge at any point after the PRs they depend on.
 - P19 and P20 can merge in either order.
 - P22 can merge at any point after P9 and before P16 and P17.
