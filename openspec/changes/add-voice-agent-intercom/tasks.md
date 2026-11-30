@@ -9,7 +9,7 @@ Every PR in this grouping follows these rules:
 3. A PR does not mix changes that keep behavior with changes that alter it. Tests for a behavior change go in the same PR.
 4. Each PR lists the PRs that must merge before it. Dependencies do not form cycles.
 
-`agentIntercom.*` setting keys, secret-storage keys, and `globalState` keys count as irreversible because users keep their values in `settings.json`, secret storage, and `globalState`. Each settings group is declared in the PR that first uses it.
+`agentIntercom.*` setting keys, secret-storage keys, `globalState` keys, and the name of the model file in the helper's global storage count as irreversible because users keep their values in `settings.json`, secret storage, and `globalState`, and keep the downloaded model. Each settings group is declared in the PR that first uses it.
 
 | PR  | Tasks                | Behavior | Reversibility                                                                                                                                                                                             | Depends on        |
 | --- | -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
@@ -26,7 +26,7 @@ Every PR in this grouping follows these rules:
 | P11 | 4.1                  | Keeps    | Reversible                                                                                                                                                                                                | P1                |
 | P12 | 2.1b, 2.2b, 4.2, 4.3 | Alters   | Irreversible: TTS and VOICEVOX setting keys. First use: volume and speaker selection with preview                                                                                                         | P2, P6, P9, P11   |
 | P13 | 4.4                  | Alters   | Reversible                                                                                                                                                                                                | P12               |
-| P14 | 2.1c, 2.2c, 5.1      | Alters   | Irreversible: STT and conversation language setting keys. First use: microphone selection and recognition language                                                                                        | P2, P5, P6, P12   |
+| P14 | 2.1c, 2.2c, 5.1      | Alters   | Irreversible: STT and conversation language setting keys, and the model file name in the helper's global storage. First use: microphone selection and recognition language                                | P2, P5, P6, P12   |
 | P15 | 5.2                  | Alters   | Reversible                                                                                                                                                                                                | P14               |
 | P16 | 2.1d, 2.2d, 6.2      | Alters   | Irreversible: start prompt setting key. First use: sending the start prompt on a new session                                                                                                              | P9, P14, P22      |
 | P17 | 6.1b, 6.3            | Alters   | Reversible                                                                                                                                                                                                | P9, P12, P14, P22 |
