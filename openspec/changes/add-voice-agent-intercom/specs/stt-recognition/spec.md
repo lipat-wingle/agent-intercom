@@ -83,7 +83,7 @@ The system SHALL capture speech from the selected microphone at the configured i
 
 ### Requirement: Recognized text delivery
 
-The system SHALL deliver each finalized transcription as a user message to the conversation.
+The system SHALL deliver each finalized transcription as a user message to the conversation, except a transcription the voice-conversation spec's turn-taking requirement drops because input is not accepted.
 
 #### Scenario: Utterance finalized
 
