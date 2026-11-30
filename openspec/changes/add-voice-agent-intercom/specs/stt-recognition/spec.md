@@ -34,6 +34,11 @@ The system SHALL capture speech from a microphone on the machine where the VS Co
 - **WHEN** voice is on and the dev container stops or the Remote-SSH connection drops while the local window stays open
 - **THEN** the local helper stops capturing within a few seconds
 
+#### Scenario: Helper stops answering
+
+- **WHEN** voice is on and the helper's periodic calls stop arriving, for example after a short Remote-SSH disconnect that the workspace extension host survived
+- **THEN** the system turns voice conversation off, stays ready, and shows an error
+
 ### Requirement: Speech model download
 
 The system SHALL download the speech recognition model on first use when it is not on the user's machine, show the download progress, let the user cancel it from the progress display, and keep voice conversation off until the download completes. The voice toggle SHALL be unavailable while the download runs. A downloaded model SHALL be shared by all windows and workspaces of the same VS Code user data directory on the machine.
