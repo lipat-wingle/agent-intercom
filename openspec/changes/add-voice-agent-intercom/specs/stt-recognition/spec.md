@@ -107,7 +107,7 @@ The system SHALL deliver each finalized transcription as a user message to the c
 
 #### Scenario: Short noise
 
-- **WHEN** a captured sound is shorter than the minimum speech duration
+- **WHEN** a captured sound is shorter than the minimum speech duration and does not continue an utterance closed at the maximum length whose transcript has text
 - **THEN** it is not recognized and no message is sent
 
 #### Scenario: Utterance longer than the maximum length
