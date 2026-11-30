@@ -51,7 +51,7 @@ The system SHALL let the user turn voice conversation on and off once the conver
 
 ### Requirement: Turn-taking
 
-The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message or client started it, while a message waits to be sent, or while reply speech is queued or any speech, including a speaker preview, is playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, no reply speech is queued or playing, no message waits to be sent, and a short delay has passed since then.
+The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message or client started it, while a message waits to be sent, or while reply speech is queued or any speech, including a speaker preview, is playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, no reply speech is queued, no speech plays, no message waits to be sent, and a short delay has passed since then.
 
 #### Scenario: User speaks while the reply is generated
 
@@ -81,12 +81,12 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 #### Scenario: Turn started by another client
 
 - **WHEN** voice is on, input is accepted, and another client such as VS Code's chat starts a turn on the same session
-- **THEN** input is not accepted from the first event of that turn until it has ended and no reply speech is queued or playing
+- **THEN** input is not accepted from the first event of that turn until the conditions of this requirement accept it again
 
 #### Scenario: Voice turned on during a turn
 
 - **WHEN** the user turns voice on while an agent turn is in progress
-- **THEN** input is not accepted until the turn has ended and no reply speech is queued or playing
+- **THEN** input is not accepted until the conditions of this requirement accept it again
 
 #### Scenario: Speaker preview while voice is on
 
