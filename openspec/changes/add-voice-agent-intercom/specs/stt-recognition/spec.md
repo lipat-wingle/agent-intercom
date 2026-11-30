@@ -90,6 +90,11 @@ The system SHALL deliver each finalized transcription as a user message to the c
 - **WHEN** the recognizer finalizes an utterance
 - **THEN** the text is sent to the agent as a user message
 
+#### Scenario: Short noise
+
+- **WHEN** a captured sound is shorter than the minimum speech duration
+- **THEN** it is not recognized and no message is sent
+
 #### Scenario: Nothing recognized
 
 - **WHEN** the recognizer produces no text for a captured sound
