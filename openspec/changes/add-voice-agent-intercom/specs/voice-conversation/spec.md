@@ -114,7 +114,7 @@ The system SHALL allow voice conversation to be on in at most one VS Code window
 #### Scenario: Window with voice on ended unexpectedly
 
 - **WHEN** the window that had voice on ended without turning voice off and the user turns voice on in another window
-- **THEN** voice turns on in that window
+- **THEN** voice turns on in the other window
 
 ### Requirement: Conversation log view
 
