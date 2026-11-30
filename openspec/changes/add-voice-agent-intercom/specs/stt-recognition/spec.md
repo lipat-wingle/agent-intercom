@@ -22,7 +22,7 @@ The system SHALL recognize speech through the STT engine selected in settings. T
 
 ### Requirement: Local capture in remote workspaces
 
-The system SHALL capture speech from a microphone on the machine where the VS Code window runs, also when the workspace is in a dev container or on a Remote-SSH host, with only `agent-intercom` installed by the user.
+The system SHALL capture speech from a microphone on the machine where the VS Code window runs, also when the workspace is in a dev container or on a Remote-SSH host, with only `agent-intercom` installed by the user. When the workspace side stops answering, the local helper SHALL stop capturing, cancel a model download, and release the voice lock; when the helper stops answering, the system SHALL turn voice conversation off or end the turn-on attempt and show an error.
 
 #### Scenario: Dev container workspace
 
