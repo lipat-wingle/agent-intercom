@@ -70,7 +70,7 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 
 #### Scenario: Speech started before input is accepted again
 
-- **WHEN** the user starts speaking before input is accepted again and keeps speaking after it is
+- **WHEN** the user starts speaking before input is accepted again automatically and keeps speaking after it is
 - **THEN** that utterance is not sent
 
 #### Scenario: Reply to a message not sent by voice
