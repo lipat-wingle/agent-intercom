@@ -27,7 +27,7 @@ The system SHALL send the configured start prompt to the agent when a new sessio
 
 ### Requirement: Voice conversation toggle
 
-The system SHALL let the user turn voice conversation on and off once the conversation is ready, and SHALL NOT allow turning it on before then.
+The system SHALL let the user turn voice conversation on and off once the conversation is ready, and SHALL NOT allow turning it on before then. The toggle SHALL be unavailable while the speech recognition model downloads, as the stt-recognition spec specifies.
 
 #### Scenario: Not ready
 
