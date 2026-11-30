@@ -106,6 +106,11 @@ The system SHALL allow voice conversation to be on in at most one VS Code window
 - **WHEN** voice is on in one window and the user turns voice on in another window
 - **THEN** the first window turns voice off and tells the user, and voice turns on in the second window
 
+#### Scenario: Voice turned on in another window during the model download
+
+- **WHEN** one window is downloading the speech recognition model after the user turned voice on, and the user turns voice on in another window
+- **THEN** the first window cancels its download, keeps voice off, and tells the user, and the second window downloads the model and turns voice on when the download completes
+
 #### Scenario: Window with voice on ended unexpectedly
 
 - **WHEN** the window that had voice on ended without turning voice off and the user turns voice on in another window
