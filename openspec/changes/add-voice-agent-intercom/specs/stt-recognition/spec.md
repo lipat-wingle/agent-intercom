@@ -43,6 +43,11 @@ The system SHALL download the speech recognition model on first use when it is n
 - **WHEN** the model download is running
 - **THEN** the voice toggle is unavailable, and the download can be stopped only through its progress display
 
+#### Scenario: Conversation stops being ready during the download
+
+- **WHEN** the conversation leaves the ready state, for example because the AHP connection is lost, while the model download runs
+- **THEN** the system cancels the download and keeps voice conversation off
+
 #### Scenario: Download fails or is cancelled
 
 - **WHEN** the model download fails or the user cancels it
