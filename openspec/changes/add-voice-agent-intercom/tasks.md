@@ -96,7 +96,7 @@ Reverting:
 
 ## 5. STT
 
-- [ ] 5.1 Implement capture and recognition in `agent-intercom-audio` per the 1.4 spike (FFmpeg capture with input level, whisper.cpp run only while voice is on, the conversation language as the recognition language, and first-use model download with progress and cancel) and the `SttEngine` implementation in `agent-intercom` that calls the helper's commands, with a microphone selection QuickPick command listing the names FFmpeg reports, and verify unit tests for the command exchange and a failed or cancelled download, and transcription in the conversation language manually in a dev container
+- [ ] 5.1 Implement capture and recognition in `agent-intercom-audio` per the 1.4 spike (FFmpeg capture with input level, whisper.cpp run only while voice is on, the conversation language as the recognition language, and first-use model download with progress and cancel) and the `SttEngine` interface revised per design decision 2 with its implementation in `agent-intercom` that calls the helper's commands, with a microphone selection QuickPick command listing the names FFmpeg reports, and verify unit tests for the command exchange and a failed or cancelled download, and transcription in the conversation language manually in a dev container
 - [ ] 5.2 Handle permission denied and missing microphone (fallback to default), document microphone permission setup and the supported environments in README.md, and verify with unit tests on the engine's error paths
 
 ## 6. Conversation
