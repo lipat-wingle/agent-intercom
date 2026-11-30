@@ -41,7 +41,7 @@ The system SHALL download the speech recognition model on first use when it is n
 #### Scenario: Voice toggle during the download
 
 - **WHEN** the model download is running
-- **THEN** the voice toggle is unavailable, and the download can be stopped only through its progress display
+- **THEN** the voice toggle is unavailable, and the user can stop the download only through its progress display
 
 #### Scenario: Conversation stops being ready during the download
 
