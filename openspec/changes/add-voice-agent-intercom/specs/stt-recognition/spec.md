@@ -32,7 +32,7 @@ The system SHALL capture speech from a microphone on the machine where the VS Co
 #### Scenario: Remote workspace lost
 
 - **WHEN** voice is on or being turned on and the dev container stops or the Remote-SSH connection drops while the local window stays open
-- **THEN** the local helper stops capturing within a few seconds
+- **THEN** within a few seconds the local helper stops capturing, cancels a model download if one runs, and releases the voice lock
 
 #### Scenario: Helper stops answering
 
