@@ -68,7 +68,7 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 ## Risks / Trade-offs
 
-- [Dependency installation across extension hosts, installation through `customizations.vscode.extensions`, and command calls across extension hosts are not yet verified] → Spike first (task 1.4) and record the result here before building on decision 2.
+- [Placement in the two extension hosts, command calls across them, dependency installation, and installation through `customizations.vscode.extensions` are not yet verified] → Spike placement and command calls with local VSIX files first (task 1.4) and record the result here before building on decision 2; dependency installation and installation through `customizations.vscode.extensions` need the Marketplace and are checked after the first release (task 8.3).
 - [whisper.cpp on the CPU may be too slow or inaccurate for the conversation language] → Measure accuracy and latency per model in task 1.4 and choose the model from it.
 - [The model is hundreds of MB and is downloaded on first use] → Show progress, allow cancelling, and keep voice off until it completes (see stt-recognition spec).
 - [The OS may deny VS Code microphone access, for example on the first capture on macOS] → Report clearly (see stt-recognition spec) and document the permission setup.
