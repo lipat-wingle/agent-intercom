@@ -125,7 +125,7 @@ The system SHALL let the user accept input manually while a reply is being gener
 #### Scenario: User speaks again while the new message waits
 
 - **WHEN** the user interrupted a turn, spoke, and speaks again before that turn ends
-- **THEN** only the first new utterance is sent after the turn ends, and input stays not accepted until the reply to it has been spoken
+- **THEN** only the first new utterance is sent after the turn ends, and input stays not accepted until the reply to it has been spoken unless the user accepts input manually
 
 #### Scenario: Voice turned off while the new message waits
 
