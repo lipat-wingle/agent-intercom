@@ -124,7 +124,7 @@ The system SHALL let the user accept input manually while a reply is being gener
 
 ### Requirement: One voice window at a time
 
-The system SHALL allow voice conversation to be on in at most one VS Code window on a machine at a time.
+The system SHALL allow voice conversation to be on in at most one window of the same VS Code user data directory on a machine at a time.
 
 #### Scenario: Voice turned on in another window
 

@@ -31,7 +31,7 @@ The system SHALL capture speech from a microphone on the machine where the VS Co
 
 ### Requirement: Speech model download
 
-The system SHALL download the speech recognition model on first use when it is not on the user's machine, show the download progress, let the user cancel it from the progress display, and keep voice conversation off until the download completes. The voice toggle SHALL be unavailable while the download runs. A downloaded model SHALL be shared by all windows and workspaces on the machine.
+The system SHALL download the speech recognition model on first use when it is not on the user's machine, show the download progress, let the user cancel it from the progress display, and keep voice conversation off until the download completes. The voice toggle SHALL be unavailable while the download runs. A downloaded model SHALL be shared by all windows and workspaces of the same VS Code user data directory on the machine.
 
 #### Scenario: First use
 
@@ -55,7 +55,7 @@ The system SHALL download the speech recognition model on first use when it is n
 
 #### Scenario: Model already downloaded
 
-- **WHEN** the model was downloaded earlier in any window or workspace on the machine
+- **WHEN** the model was downloaded earlier in any window or workspace of the same VS Code user data directory on the machine
 - **THEN** voice turns on without a download
 
 ### Requirement: Recognition language
