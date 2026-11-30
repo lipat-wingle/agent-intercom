@@ -48,7 +48,7 @@ Merge order: P1 → P2 → P3 → P4 → P5 → P7 → P8 → P11 → P9 → P22
 Reverting:
 
 - Revert dependent PRs before the PR they depend on.
-- Reverting an irreversible PR does not remove values users already stored under its setting, secret-storage, or `globalState` keys. A later PR that uses those keys must keep their names, types, and meaning.
+- Reverting an irreversible PR does not remove values users already stored under its setting, secret-storage, or `globalState` keys. A later PR that uses those keys must keep their names, types, and meaning, and a later PR that changes the helper must keep its extension ID, the model file name, the voice lock file name and format, and the protocol version command compatible with the released helpers.
 - The audio webview is introduced in P12 (4.2). Reverting P12 requires reverting P13, P14, P15, P16, P17, P18, P19, P20, P21, and P23 first.
 - Reverting P22 requires reverting P16, P17, P18, P19, P20, P21, and P23 first.
 - The helper extension is introduced in P4 (1.5). Reverting P4 requires reverting P5, P14, P15, P16, P17, P18, P19, P20, P21, and P23 first.
