@@ -37,7 +37,7 @@ When automatic sharing is off and conversation is ready, the system SHALL ask th
 #### Scenario: Manual barge-in while a selection waits
 
 - **WHEN** the user answered Yes during a turn, then accepts input manually, and the interrupted turn ends before the user speaks
-- **THEN** the selection is not sent until the user's next utterance has been sent or voice turns off
+- **THEN** the selection is not sent until the user's next utterance has been sent, the user shares another selection, or voice turns off
 
 #### Scenario: Conversation stops being ready while the selection waits
 
