@@ -93,12 +93,13 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 ## Spike result (task 1.3)
 
-Run on 2026-11-29 with a temporary command that opened a webview panel with `retainContextWhenHidden`, in VS Code 1.148.0 (Electron 43.8.10) on Windows with the workspace in a dev container. The webview ran in the local VS Code on Windows, not in the container. Windows allowed desktop apps, including VS Code, to use the microphone.
+Run on 2026-11-29 and 2026-11-30 with a temporary command that opened a webview panel with `retainContextWhenHidden`, in VS Code 1.148.0 (Electron 43.8.10) on Windows with the workspace in a dev container. The webview ran in the local VS Code on Windows, not in the container. Windows allowed desktop apps, including VS Code, to use the microphone.
 
-| Check                                        | Result                                            |
-| -------------------------------------------- | ------------------------------------------------- |
-| Audio playback (Web Audio tone)              | Worked                                            |
-| Microphone capture (`getUserMedia`)          | Failed with `NotAllowedError` (Permission denied) |
-| Speech recognition (Web Speech API, `ja-JP`) | Failed with `not-allowed`                         |
+| Check                                                        | Result                                            |
+| ------------------------------------------------------------ | ------------------------------------------------- |
+| Audio playback (Web Audio tone)                              | Worked                                            |
+| Microphone capture (`getUserMedia`)                          | Failed with `NotAllowedError` (Permission denied) |
+| Speech recognition (Web Speech API, `ja-JP`)                 | Failed with `not-allowed`                         |
+| Playback while the panel is hidden behind another editor tab | Worked                                            |
 
-The webview developer tools reported `Permissions policy violation: microphone is not allowed in this document`. VS Code creates the webview iframe without the `microphone` permission, and an extension cannot change it, so a webview cannot capture audio in any environment. The remaining checks (selected microphone, input level, hidden webview, `setSinkId`) were not run. Decisions 2, 3, 4, 11, and 12 follow from this result.
+The webview developer tools reported `Permissions policy violation: microphone is not allowed in this document`. VS Code creates the webview iframe without the `microphone` permission, and an extension cannot change it, so a webview cannot capture audio in any environment. In the hidden-playback check, 30 tones scheduled one second apart all played on time while the panel was behind another tab, and `document.visibilityState` stayed `visible`, so it does not reflect the hiding. The checks that depend on capture (selected microphone, input level, recognition while hidden) and `setSinkId` were not run. Decisions 2, 3, 4, 11, and 12 follow from this result.
