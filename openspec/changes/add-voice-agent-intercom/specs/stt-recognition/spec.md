@@ -31,13 +31,13 @@ The system SHALL capture speech from a microphone on the machine where the VS Co
 
 #### Scenario: Remote workspace lost
 
-- **WHEN** voice is on and the dev container stops or the Remote-SSH connection drops while the local window stays open
+- **WHEN** voice is on or being turned on and the dev container stops or the Remote-SSH connection drops while the local window stays open
 - **THEN** the local helper stops capturing within a few seconds
 
 #### Scenario: Helper stops answering
 
-- **WHEN** voice is on or the model download runs, and the helper's periodic calls stop arriving, for example after a short Remote-SSH disconnect that the workspace extension host survived
-- **THEN** the system turns voice conversation off, ends the download state so the voice toggle is available again, stays ready, and shows an error
+- **WHEN** voice is on or being turned on, including the model download, and the helper's periodic calls stop arriving, for example after a short Remote-SSH disconnect that the workspace extension host survived
+- **THEN** the system turns voice conversation off, ends the turn-on attempt, including a download, so the voice toggle is available again, stays ready, and shows an error
 
 ### Requirement: Speech model download
 
