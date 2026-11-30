@@ -110,7 +110,7 @@ Reverting:
 ## 7. Editor selection context
 
 - [ ] 7.1 Implement automatic selection attachment to voice input and verify tests for selection present and absent
-- [ ] 7.2 Implement mouse-selection detection with debounce and the Yes/No dialog (only when auto-share is off and ready) and verify tests for Yes, No, Yes during an agent turn, Yes while a barge-in message waits, keyboard selection, and not-ready
+- [ ] 7.2 Implement mouse-selection detection with debounce and the Yes/No dialog (only when auto-share is off and ready) and verify tests for Yes, No, Yes during an agent turn, Yes while a barge-in message waits, Yes followed by a manual barge-in whose turn ends before the user speaks, keyboard selection, and not-ready
 
 ## 8. Integration and docs
 
