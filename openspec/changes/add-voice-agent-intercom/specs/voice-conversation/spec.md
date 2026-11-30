@@ -110,7 +110,7 @@ The system SHALL let the user accept input manually while a reply is being gener
 #### Scenario: Reply still generating
 
 - **WHEN** the user interrupts while the agent's reply is still being generated and AHP supports cancelling the turn
-- **THEN** the system cancels the agent's turn, keeps the text received so far in the conversation log, and does not speak any further text of the interrupted turn
+- **THEN** the system cancels the agent's turn, keeps the text received so far in the conversation log, does not speak any further text of the interrupted turn, and sends the user's new message after the cancelled turn has ended
 
 #### Scenario: Reply still generating and turn cannot be cancelled
 
@@ -119,7 +119,7 @@ The system SHALL let the user accept input manually while a reply is being gener
 
 #### Scenario: User speaks again while the new message waits
 
-- **WHEN** the user interrupted a turn that cannot be cancelled, spoke, and speaks again before that turn ends
+- **WHEN** the user interrupted a turn, spoke, and speaks again before that turn ends
 - **THEN** only the first new utterance is sent after the turn ends, and input stays not accepted until the reply to it has been spoken
 
 #### Scenario: Interrupted text kept
