@@ -36,8 +36,8 @@ The system SHALL capture speech from a microphone on the machine where the VS Co
 
 #### Scenario: Helper stops answering
 
-- **WHEN** voice is on and the helper's periodic calls stop arriving, for example after a short Remote-SSH disconnect that the workspace extension host survived
-- **THEN** the system turns voice conversation off, stays ready, and shows an error
+- **WHEN** voice is on or the model download runs, and the helper's periodic calls stop arriving, for example after a short Remote-SSH disconnect that the workspace extension host survived
+- **THEN** the system turns voice conversation off, ends the download state so the voice toggle is available again, stays ready, and shows an error
 
 ### Requirement: Speech model download
 
