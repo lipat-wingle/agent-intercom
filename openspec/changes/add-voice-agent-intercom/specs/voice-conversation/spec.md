@@ -51,7 +51,7 @@ The system SHALL let the user turn voice conversation on and off once the conver
 
 ### Requirement: Turn-taking
 
-The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message started it, while a recognized utterance waits to be sent, or while reply speech is queued or any speech, including a speaker preview, is playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, no utterance waits to be sent, and a short delay has passed since then.
+The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message started it, while a recognized utterance waits to be sent, or while reply speech is queued or any speech, including a speaker preview, is playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, no reply speech is queued or playing, no utterance waits to be sent, and a short delay has passed since then.
 
 #### Scenario: User speaks while the reply is generated
 
@@ -81,7 +81,7 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 #### Scenario: Voice turned on during a turn
 
 - **WHEN** the user turns voice on while an agent turn is in progress
-- **THEN** input is not accepted until the turn has ended and all of its text has been spoken
+- **THEN** input is not accepted until the turn has ended and no reply speech is queued or playing
 
 #### Scenario: Speaker preview while voice is on
 
@@ -95,7 +95,7 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 
 #### Scenario: Reply ended
 
-- **WHEN** the agent's turn has ended and all of its text has been spoken
+- **WHEN** the agent's turn has ended and no reply speech is queued or playing
 - **THEN** input is accepted again after the delay
 
 ### Requirement: Barge-in
