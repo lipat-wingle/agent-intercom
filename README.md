@@ -6,4 +6,4 @@ The dev container starts a [VOICEVOX engine](https://github.com/VOICEVOX/voicevo
 
 ## Supported environments
 
-A VS Code webview cannot capture the microphone, as recorded in `openspec/changes/add-voice-agent-intercom/design.md`. The supported environments are documented when voice input is implemented.
+A VS Code webview cannot capture the microphone. The supported environments are documented when voice input is implemented.
