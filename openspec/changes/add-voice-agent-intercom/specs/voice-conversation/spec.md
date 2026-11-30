@@ -136,6 +136,11 @@ The system SHALL allow voice conversation to be on in at most one window of the 
 - **WHEN** voice is on in one window and the user turns voice on in another window
 - **THEN** the first window turns voice off and tells the user, and voice turns on in the second window
 
+#### Scenario: Voice turned on in another window after it was turned off
+
+- **WHEN** voice was turned on and then off in one window and the user turns voice on in another window
+- **THEN** voice turns on in the second window and the first window shows no notice
+
 #### Scenario: Voice turned on in another window during the model download
 
 - **WHEN** one window is downloading the speech recognition model after the user turned voice on, and the user turns voice on in another window
