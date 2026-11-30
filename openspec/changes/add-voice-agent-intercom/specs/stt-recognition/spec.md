@@ -31,12 +31,17 @@ The system SHALL capture speech from a microphone on the machine where the VS Co
 
 ### Requirement: Speech model download
 
-The system SHALL download the speech recognition model on first use when it is not on the user's machine, show the download progress, let the user cancel it, and keep voice conversation off until the download completes. A downloaded model SHALL be shared by all windows and workspaces on the machine.
+The system SHALL download the speech recognition model on first use when it is not on the user's machine, show the download progress, let the user cancel it from the progress display, and keep voice conversation off until the download completes. The voice toggle SHALL be unavailable while the download runs. A downloaded model SHALL be shared by all windows and workspaces on the machine.
 
 #### Scenario: First use
 
 - **WHEN** the user turns voice on and the model is not on the machine
 - **THEN** the system downloads it with progress shown and turns voice on when the download completes
+
+#### Scenario: Voice toggle during the download
+
+- **WHEN** the model download is running
+- **THEN** the voice toggle is unavailable, and the download can be stopped only through its progress display
 
 #### Scenario: Download fails or is cancelled
 
