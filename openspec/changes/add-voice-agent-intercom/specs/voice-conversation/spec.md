@@ -100,7 +100,7 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 
 #### Scenario: Reply ended
 
-- **WHEN** the agent's turn has ended and no reply speech is queued or playing
+- **WHEN** the agent's turn has ended and every other condition of this requirement holds
 - **THEN** input is accepted again after the delay
 
 ### Requirement: Barge-in
