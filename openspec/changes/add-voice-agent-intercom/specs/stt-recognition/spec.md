@@ -2,23 +2,51 @@
 
 ## Purpose
 
-Converts the user's spoken input to text through a replaceable STT engine, with the OS-standard recognizer as the MVP engine, including microphone and input level settings.
+Converts the user's spoken input to text through a replaceable STT engine, with whisper.cpp running on the user's machine as the MVP engine, including microphone and input level settings.
 
 ## ADDED Requirements
 
 ### Requirement: Selectable STT engine
 
-The system SHALL recognize speech through the STT engine selected in settings. The MVP SHALL offer the OS-standard recognizer as the only engine, and the engine choice SHALL be extensible without changing conversation behavior.
+The system SHALL recognize speech through the STT engine selected in settings. The MVP SHALL offer whisper.cpp as the only engine, and the engine choice SHALL be extensible without changing conversation behavior.
 
-#### Scenario: OS-standard engine selected
+#### Scenario: whisper.cpp selected
 
-- **WHEN** the selected STT engine is the OS-standard recognizer
+- **WHEN** the selected STT engine is whisper.cpp
 - **THEN** the user's speech is transcribed by it
 
 #### Scenario: Engine list
 
 - **WHEN** the user opens the STT engine setting in the MVP
-- **THEN** the OS-standard recognizer is the only available choice
+- **THEN** whisper.cpp is the only available choice
+
+### Requirement: Local capture in remote workspaces
+
+The system SHALL capture speech from a microphone on the machine where the VS Code window runs, also when the workspace is in a dev container or on a Remote-SSH host, with only `agent-intercom` installed by the user.
+
+#### Scenario: Dev container workspace
+
+- **WHEN** the workspace is open in a dev container whose configuration lists only `agent-intercom` and the user turns voice on
+- **THEN** speech is captured from the local machine's microphone and transcribed
+
+### Requirement: Speech model download
+
+The system SHALL download the speech recognition model on first use when it is not on the user's machine, show the download progress, let the user cancel it, and keep voice conversation off until the download completes. A downloaded model SHALL be shared by all windows and workspaces on the machine.
+
+#### Scenario: First use
+
+- **WHEN** the user turns voice on and the model is not on the machine
+- **THEN** the system downloads it with progress shown and turns voice on when the download completes
+
+#### Scenario: Download fails or is cancelled
+
+- **WHEN** the model download fails or the user cancels it
+- **THEN** the system keeps voice conversation off, stays ready, and shows an error naming the failure unless the user cancelled
+
+#### Scenario: Model already downloaded
+
+- **WHEN** the model was downloaded earlier in any window or workspace on the machine
+- **THEN** voice turns on without a download
 
 ### Requirement: Recognition language
 

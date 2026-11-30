@@ -4,13 +4,13 @@
 
 The repository is a scaffold: `src/extension.ts` is a stub, `contributes` in `package.json` is empty, and `openspec/specs/` is empty. The extension targets VS Code `^1.100.0` and Node `>=22`, compiled with strict TypeScript to `out/`, and tested with `@vscode/test-cli`. See proposal.md for motivation and the specs for requirements.
 
-The extension host is a Node process with no direct audio capture, playback, or speech recognition APIs. Any audio I/O needs a webview (Chromium) or a native helper.
+The extension host is a Node process with no direct audio capture, playback, or speech recognition APIs. A webview can play audio but cannot capture it (see Spike result), so capture needs a native helper.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Provide narrow `TtsEngine` and `SttEngine` interfaces so VOICEVOX and the OS recognizer are the only MVP implementations but not the only possible ones.
+- Provide narrow `TtsEngine` and `SttEngine` interfaces so VOICEVOX and whisper.cpp are the only MVP implementations but not the only possible ones.
 - Keep the conversation logic (state machine, barge-in, selection context) independent of AHP transport, audio I/O, and the VS Code UI so it is unit-testable without them.
 
 **Non-Goals:**
@@ -18,6 +18,8 @@ The extension host is a Node process with no direct audio capture, playback, or 
 - Additional TTS or STT engines.
 - Authentication or TLS client-certificate management for AHP beyond the connection token and what `wss://` provides by default.
 - Mobile or web-only VS Code support.
+- Output device selection. Speech plays through the default output device.
+- Echo cancellation and barge-in triggered by voice activity. Decision 4 avoids echo by turn-taking instead.
 - Agent or model authentication and billing. The agents and models available depend on how the user's agent host is authenticated; the extension never handles Claude, Copilot, or ChatGPT credentials.
 - Calling the Claude, Codex, or Copilot SDKs directly. Rejected for the MVP: Anthropic does not permit third-party products to use claude.ai login, each SDK needs its own authentication, approval UI, and per-platform binaries, and sessions would not be shared with VS Code. The `ahp/` interface (decision 1) leaves room for an API-key backend later.
 
@@ -25,17 +27,28 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 1. **Layering.** `ahp/` (WebSocket client, protocol messages), `tts/`, `stt/`, `conversation/` (controller and state machine), `editor/` (selection watcher), `ui/` (commands, settings, log panel), `config/`. `conversation/` depends only on interfaces. Alternative: one service class; rejected because barge-in and selection logic would be untestable.
 
-2. **Audio I/O lives in a hidden-by-default webview.** Playback uses Web Audio, and capture uses `getUserMedia`, with a message channel to the extension host. A webview only runs after it is first shown, so the first use of any audio feature (turning voice on, previewing a speaker, or selecting a microphone or output device) shows it once and it then stays live while hidden through `retainContextWhenHidden`. If the user closes the webview view while voice is on, it is disposed; the controller then turns voice off, stays ready, and shows an error, and the next audio use shows the webview again. Alternative: native helper binaries (`sox`, `ffplay`); rejected because they add per-OS installs. Device selection (`setSinkId`, `deviceId`) maps to the output speaker and microphone settings.
+2. **Audio I/O is split between a webview and a helper extension.** The spike showed that a VS Code webview can play audio but cannot capture it.
+   - Playback uses Web Audio in a hidden-by-default webview, with a message channel to the extension host. A webview only runs after it is first shown, so the first playback (turning voice on or previewing a speaker) shows it once and it then stays live while hidden through `retainContextWhenHidden`. If the user closes the webview view while voice is on, it is disposed; the controller then turns voice off, stays ready, and shows an error, and the next playback shows the webview again.
+   - Capture and recognition run in a helper extension, `agent-intercom-audio`, with `extensionKind: ["ui"]`, so it runs in the local extension host next to the microphone also when the workspace is in a dev container or on a Remote-SSH host. Its `package.json` sets `"api": "none"` so that an extension in another extension host can depend on it. `agent-intercom` sets `extensionKind: ["workspace"]` and lists the helper in `extensionDependencies`, so installing `agent-intercom` alone, including through `customizations.vscode.extensions`, installs both.
+   - The helper captures audio with a bundled FFmpeg (`dshow` on Windows, `avfoundation` on macOS, `pulse` on Linux), lists microphones through it, and applies the input level with its `volume` filter.
+   - The two extensions communicate only through `vscode.commands.executeCommand`. `agent-intercom` calls helper commands to list microphones, start and stop listening, and set whether input is accepted. The helper calls an `agent-intercom` command to deliver transcripts and errors. Only text and control values cross extension hosts, never audio. No HTTP or WebSocket server is added unless the Command API proves insufficient.
+   - `src/stt/` keeps the `SttEngine` interface, and its MVP implementation forwards to the helper.
+   - Alternative: capture in a browser tab served from `localhost`; rejected because it needs a window outside VS Code. Alternative: run the whole extension with `extensionKind: ["ui"]`; rejected because the `local` connection mode could no longer reach an agent host inside a dev container.
 
-3. **STT "OS standard".** The MVP SHALL use the platform's built-in recognizer through the webview's Web Speech API where available. This is the weakest assumption (see Risks). The `SttEngine` interface isolates it so a fallback can be swapped in.
+3. **STT with a bundled whisper.cpp in the helper.** The helper starts a bundled whisper.cpp process when voice turns on and stops it when voice turns off. The process reads audio on stdin and writes text on stdout, with no port. Speech is split into utterances by voice activity detection, and each utterance is transcribed in the conversation language (the primary subtag of the BCP-47 tag, for example `ja`). The model is not bundled: the helper downloads it on first use into its global storage on the local machine, where all windows and workspaces share it. The model is chosen from the accuracy and latency measured in task 1.4. Alternative: the OS recognizer through a per-OS helper; rejected because Linux has none. Alternative: run whisper.cpp in the workspace extension host; rejected because each dev container would download the model again.
 
-4. **Barge-in via voice activity.** The webview reports speech start from the capture stream. On that event the controller cancels playback, drops queued unsynthesized sentences, and cancels the agent's turn on AHP when the protocol supports it. All received reply text stays in the log. Playback is sentence-chunked so cancellation is quick and synthesis can start before the whole reply arrives.
+4. **Turn-taking with manual barge-in.** FFmpeg capture has no echo cancellation, so the microphone hears the speech output. The microphone (voice on or off) and input acceptance are separate states.
+   - While voice is on, input acceptance turns off when playback of a reply starts. Audio captured while input is not accepted is dropped before recognition.
+   - Input acceptance turns back on automatically when the turn has ended (`chat/turnComplete` or `chat/error`), no sentence is queued or playing, and a tail delay (initially 400 ms, tuned in testing) has passed, so a pause between sentences does not turn it on.
+   - The user can turn input acceptance on manually during a reply with a command, also shown in the status bar while input is not accepted. That is a barge-in: the controller cancels playback, drops queued unsynthesized sentences, and cancels the agent's turn on AHP when the protocol supports it. All received reply text stays in the log.
+   - Playback is sentence-chunked so cancellation is quick and synthesis can start before the whole reply arrives.
+   - Alternative: barge-in triggered by voice activity; rejected because without echo cancellation the speech output would trigger it.
 
 5. **Selection detection.** Use `vscode.window.onDidChangeTextEditorSelection` and act only when `event.kind === TextEditorSelectionChangeKind.Mouse` and the selection is non-empty. Debounce to avoid asking mid-drag. Confirmation uses `showInformationMessage` with Yes/No.
 
 6. **WebSocket client.** Use the `ws` package (Node's global `WebSocket` is not guaranteed in the extension host). It connects to TCP endpoints and, for agent hosts published on a Unix domain socket or Windows named pipe, to those socket endpoints. Protocol framing, `initialize`, `subscribe`, and `listSessions` calls follow the AHP spec; payload types are modeled from it during implementation.
 
-7. **Settings.** Use `contributes.configuration` under `agentIntercom.*` with JSON-schema validation for ranges and enums. Localization uses `vscode.l10n`, which follows VS Code's display language, with English fallback; the extension has no display-language setting of its own. A separate `agentIntercom.conversationLanguage` setting stores a BCP-47 tag from an enum (for example `ja-JP`); the tag is passed to the recognizer as is, and its English display name (for example Japanese) fills the `{{language}}` placeholder. Start prompt template is a multi-line setting with `{{language}}` placeholder. Speaker, microphone, and output device lists are only known at runtime, so each is chosen through a QuickPick command that writes the setting; the Settings UI shows them as plain values.
+7. **Settings.** Use `contributes.configuration` under `agentIntercom.*` with JSON-schema validation for ranges and enums. Localization uses `vscode.l10n`, which follows VS Code's display language, with English fallback; the extension has no display-language setting of its own. A separate `agentIntercom.conversationLanguage` setting stores a BCP-47 tag from an enum (for example `ja-JP`); the tag is passed to the recognizer as is, and its English display name (for example Japanese) fills the `{{language}}` placeholder. Start prompt template is a multi-line setting with `{{language}}` placeholder. Speaker and microphone lists are only known at runtime, so each is chosen through a QuickPick command that writes the setting; the Settings UI shows them as plain values.
 
 8. **Conversation log.** A webview panel, hidden by default, toggled by a command; the controller keeps the history in memory and the panel replays it when opened.
 
@@ -49,13 +62,19 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 10. **Model selection and visibility.** The model list comes from `agents[].models` (`SessionModelInfo`) in the root state and is refreshed by `root/agentsChanged`; models with `policyState: disabled` are hidden. A QuickPick shows each model's `name` and model source: `vendor` when present, otherwise `_meta.modelGroupId`, otherwise nothing. The VS Code agent host sends no `vendor` and marks the route with `_meta.modelGroupId` (`anthropic` for its Anthropic models) and an `@provider=<group>:` model id prefix; the id is not parsed because its format is not part of AHP. The chosen `{ id }` is sent as `Message.model` on every message, because `createSession` has no model field, and the last choice per provider is kept in `globalState`, not in settings. The status bar shows the agent `displayName`, model `name`, and model source, labeled as reported by the agent host; it does not show `chat/usage`'s `usage.model`, whose format (for example `claude-haiku-5-5`) cannot be matched to the chosen model. Alternative: let the agent host pick the model; rejected because the host's default can route to an account the user cannot use, as observed with Claude below.
 
+11. **One voice window at a time.** Each VS Code window runs its own helper. Voice can be on in only one window on a machine: turning voice on takes a lock file in the helper's global storage, and the helper in the window that held it sees the change, and that window turns voice off and tells the user. A lock whose owner process is dead is taken over. So at most one whisper.cpp process runs, and only one model download runs at a time.
+
+12. **Bundled binaries and licenses.** The helper is packaged per platform (`vsce package --target`) with FFmpeg built as LGPL with only the capture inputs and PCM output it needs, and whisper.cpp (MIT). CI builds both from pinned versions and writes `ThirdPartyNotices.md` into the helper package with each component's version, FFmpeg's `configure` options, source URLs, and the license texts of FFmpeg, whisper.cpp, the model, and the voice activity detection model. Each release attaches the matching FFmpeg source tarball to its GitHub Release. FFmpeg and whisper.cpp run as separate processes, so the extensions' own code is not under the LGPL.
+
 ## Risks / Trade-offs
 
-- [Web Speech API may not work in VS Code webviews, requires network or permissions, or ignores the selected microphone and input level] → Spike first (task 1.3); if unusable, keep the `SttEngine` interface and implement the OS recognizer through a small platform helper instead, which would change tasks but not specs.
-- [Microphone permission in webviews may be blocked, especially in remote development] → Report clearly (see stt-recognition spec); document supported environments.
-- [Remote development: the extension host may run remotely while audio devices are local] → Audio I/O already runs in the webview on the local side; AHP and VOICEVOX URLs are resolved from where the extension host runs, so the user configures URLs reachable from there. Verify in a Remote-SSH/Dev Container setup.
+- [Dependency installation across extension hosts, installation through `customizations.vscode.extensions`, and command calls across extension hosts are not yet verified] → Spike first (task 1.4) and record the result here before building on decision 2.
+- [whisper.cpp on the CPU may be too slow or inaccurate for the conversation language] → Measure accuracy and latency per model in task 1.4 and choose the model from it.
+- [The model is hundreds of MB and is downloaded on first use] → Show progress, allow cancelling, and keep voice off until it completes (see stt-recognition spec).
+- [The OS may deny VS Code microphone access, for example on the first capture on macOS] → Report clearly (see stt-recognition spec) and document the permission setup.
+- [Remote development: the workspace extension host runs remotely while audio devices are local] → Playback runs in the local webview and capture and recognition in the local helper; AHP and VOICEVOX URLs are resolved from where the workspace extension host runs, so the user configures URLs reachable from there.
 - [VOICEVOX latency can delay replies] → Sentence-level streaming synthesis and a prefetch of the next sentence.
-- [Echo: the microphone may hear the TTS output and falsely trigger barge-in] → Require a minimum speech duration and recommend headphones; use echo cancellation constraints on capture.
+- [Echo: the microphone hears the speech output] → Turn-taking (decision 4) does not accept input while a reply is spoken.
 - [AHP is new and may change] → Isolate it in `ahp/` behind an interface.
 - [The local endpoint registry is described only in a document inside the VS Code source tree, with no stability promise for third-party readers] → Keep the registry reader in `ahp/`, ignore entries with an unknown `schemaVersion`, and fall back to the "no local agent host" error that points to the `manual` mode.
 - [The active `userDataPath` cannot always be resolved, for example with a custom `--user-data-dir`] → Search the candidates in decision 9 and point to the `manual` mode when none has a live entry.
@@ -74,15 +93,12 @@ The extension host is a Node process with no direct audio capture, playback, or 
 
 ## Spike result (task 1.3)
 
-Run on 2026-11-29 with a temporary command that opened a webview panel with `retainContextWhenHidden`. The VS Code UI ran on Windows with Windows' desktop-app microphone access on and VS Code listed, and the extension host ran in a dev container.
+Run on 2026-11-29 with a temporary command that opened a webview panel with `retainContextWhenHidden`, in VS Code 1.148.0 (Electron 43.8.10) on Windows with the workspace in a dev container. The webview ran in the local VS Code on Windows, not in the container. Windows allowed desktop apps, including VS Code, to use the microphone.
 
 | Check                                        | Result                                            |
 | -------------------------------------------- | ------------------------------------------------- |
 | Audio playback (Web Audio tone)              | Worked                                            |
 | Microphone capture (`getUserMedia`)          | Failed with `NotAllowedError` (Permission denied) |
-| Speech recognition (Web Speech API, `ja-JP`) | Failed with `not-allowed`; the recognizer ended   |
-| Selected microphone and input level          | Not checked: no capture                           |
-| Capture and recognition while hidden         | Not checked: no capture                           |
-| Output device selection (`setSinkId`)        | Not checked                                       |
+| Speech recognition (Web Speech API, `ja-JP`) | Failed with `not-allowed`                         |
 
-Capture and the Web Speech API are denied in a VS Code webview in this setup even though the OS allows the microphone. The decision 3 assumption does not hold here, so the Risks entry on the Web Speech API applies: keep `SttEngine` and move capture and recognition out of the webview. This result covers only the dev container setup; desktop VS Code without a dev container was not run. Tasks 4.2 and 5.1 and the stt-recognition spec need revising before P9 and P11.
+The webview developer tools reported `Permissions policy violation: microphone is not allowed in this document`. VS Code creates the webview iframe without the `microphone` permission, and an extension cannot change it, so a webview cannot capture audio in any environment. The remaining checks (selected microphone, input level, hidden webview, `setSinkId`) were not run. Decisions 2, 3, 4, 11, and 12 follow from this result.

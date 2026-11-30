@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Runs the spoken conversation between the user and the AI agent, including the start prompt, the voice on/off toggle, barge-in, and a toggleable view of the exchange.
+Runs the spoken conversation between the user and the AI agent, including the start prompt, the voice on/off toggle, turn-taking with manual barge-in, one voice window at a time, and a toggleable view of the exchange.
 
 ## ADDED Requirements
 
@@ -49,14 +49,33 @@ The system SHALL let the user turn voice conversation on and off once the conver
 - **WHEN** voice conversation is on and the user closes the audio webview view
 - **THEN** the system turns voice conversation off (stopping both listening and speaking), stays ready, and shows an error saying the audio view was closed
 
+### Requirement: Turn-taking
+
+The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL stop accepting voice input when it starts speaking an agent reply, and SHALL NOT send speech captured while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, and a short delay has passed.
+
+#### Scenario: User speaks during a reply
+
+- **WHEN** voice is on, an agent reply is being spoken, and the user speaks without accepting input manually
+- **THEN** no message is sent
+
+#### Scenario: Pause between sentences
+
+- **WHEN** playback pauses between sentences and the agent's turn has not ended
+- **THEN** input stays not accepted
+
+#### Scenario: Reply ended
+
+- **WHEN** the agent's turn has ended and all of its text has been spoken
+- **THEN** input is accepted again after the delay
+
 ### Requirement: Barge-in
 
-The system SHALL stop speaking as soon as user speech lasting at least the minimum speech duration (which filters echo and noise) is detected, and SHALL give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
+The system SHALL let the user accept input manually while a reply is being spoken, through a command that is also shown in the status bar while input is not accepted. Doing so SHALL stop speaking and give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
 
 #### Scenario: User interrupts
 
-- **WHEN** the agent reply is being spoken and the user starts speaking
-- **THEN** speech playback stops and the system captures the user's input
+- **WHEN** the agent reply is being spoken and the user accepts input manually
+- **THEN** speech playback stops, queued text is dropped, and the system captures the user's input
 
 #### Scenario: Reply still generating
 
@@ -72,6 +91,20 @@ The system SHALL stop speaking as soon as user speech lasting at least the minim
 
 - **WHEN** playback was interrupted
 - **THEN** all agent reply text received, including the unspoken part, is still visible in the conversation log
+
+### Requirement: One voice window at a time
+
+The system SHALL allow voice conversation to be on in at most one VS Code window on a machine at a time.
+
+#### Scenario: Voice turned on in another window
+
+- **WHEN** voice is on in one window and the user turns voice on in another window
+- **THEN** the first window turns voice off and tells the user, and voice turns on in the second window
+
+#### Scenario: Window with voice on ended unexpectedly
+
+- **WHEN** the window that had voice on ended without turning voice off and the user turns voice on in another window
+- **THEN** voice turns on in that window
 
 ### Requirement: Conversation log view
 

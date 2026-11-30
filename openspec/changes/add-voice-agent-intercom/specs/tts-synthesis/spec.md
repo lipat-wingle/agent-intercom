@@ -57,19 +57,14 @@ The system SHALL play a sample utterance with a speaker when the user previews i
 - **WHEN** the user previews a speaker but does not confirm the selection
 - **THEN** the saved speaker is unchanged
 
-### Requirement: Output volume and device
+### Requirement: Output volume
 
-The system SHALL play speech at the configured volume and through the selected output speaker.
+The system SHALL play speech at the configured volume through the default output device.
 
 #### Scenario: Volume applied
 
 - **WHEN** the user changes the volume setting
 - **THEN** subsequent speech plays at the new volume
-
-#### Scenario: Selected output speaker missing
-
-- **WHEN** the saved output speaker is no longer available
-- **THEN** the system tells the user and plays speech through the default output device
 
 ### Requirement: TTS connection test
 
