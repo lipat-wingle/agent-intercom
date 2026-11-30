@@ -32,12 +32,12 @@ When automatic sharing is off and conversation is ready, the system SHALL ask th
 #### Scenario: Agent turn in progress
 
 - **WHEN** the user answers Yes while the agent's turn is still in progress
-- **THEN** the selected text is sent after the current turn ends and no reply speech of it is playing, after any waiting barge-in message and any selection that started waiting before it, each in its own turn
+- **THEN** the selected text is sent after the current turn ends and its reply speech has finished playing or been stopped, after any waiting barge-in message and any selection that started waiting before it, each in its own turn
 
 #### Scenario: Reply still spoken after the turn ended
 
 - **WHEN** the user answers Yes after the agent's turn has ended while its reply is still spoken
-- **THEN** the selected text is sent once no reply speech plays
+- **THEN** the selected text is sent once the reply speech has finished playing or been stopped, not in a pause between sentences
 
 #### Scenario: Manual barge-in while a selection waits
 
