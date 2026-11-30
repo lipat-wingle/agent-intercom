@@ -68,6 +68,11 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 - **WHEN** the user says two utterances in a row and the second finishes recognition after the first was sent
 - **THEN** only the first is sent
 
+#### Scenario: Speech started before input is accepted again
+
+- **WHEN** the user starts speaking before input is accepted again and keeps speaking after it is
+- **THEN** that utterance is not sent
+
 #### Scenario: Reply to a message not sent by voice
 
 - **WHEN** voice is on, the agent's reply to the start prompt or to a shared selection is being generated or spoken, and the user speaks without accepting input manually
