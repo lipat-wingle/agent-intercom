@@ -51,7 +51,12 @@ The system SHALL let the user turn voice conversation on and off once the conver
 
 ### Requirement: Turn-taking
 
-The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL stop accepting voice input when it starts speaking an agent reply, and SHALL NOT send speech captured while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, and a short delay has passed.
+The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL stop accepting voice input when it sends a recognized utterance as a message, and SHALL NOT send speech captured while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, and a short delay has passed.
+
+#### Scenario: User speaks while the reply is generated
+
+- **WHEN** voice is on, a recognized utterance was sent, the agent has not yet spoken any of its reply, and the user speaks without accepting input manually
+- **THEN** no message is sent
 
 #### Scenario: User speaks during a reply
 
@@ -70,7 +75,7 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 
 ### Requirement: Barge-in
 
-The system SHALL let the user accept input manually while a reply is being spoken, through a command that is also shown in the status bar while input is not accepted. Doing so SHALL stop speaking and give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
+The system SHALL let the user accept input manually while a reply is being generated or spoken, through a command that is also shown in the status bar while input is not accepted. Doing so SHALL stop speaking and give priority to the user's input. Text that was not spoken because of the interruption SHALL remain available in the conversation history.
 
 #### Scenario: User interrupts
 
