@@ -110,7 +110,7 @@ The system SHALL let the user accept input manually while a reply is being gener
 #### Scenario: User interrupts
 
 - **WHEN** the agent reply is being spoken and the user accepts input manually
-- **THEN** speech playback stops, queued text is dropped, and the system captures the user's input from the moment playback has stopped
+- **THEN** speech playback stops, queued text is dropped, and the system captures the user's input once playback has stopped and the tail delay has passed
 
 #### Scenario: Reply still generating
 
