@@ -51,7 +51,7 @@ The system SHALL let the user turn voice conversation on and off once the conver
 
 ### Requirement: Turn-taking
 
-The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message started it, or while reply speech is queued or playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, and a short delay has passed.
+The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message started it, while a recognized utterance waits to be sent, or while reply speech is queued or playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, no utterance waits to be sent, and a short delay has passed since then.
 
 #### Scenario: User speaks while the reply is generated
 
@@ -106,6 +106,11 @@ The system SHALL let the user accept input manually while a reply is being gener
 
 - **WHEN** the user interrupts while the agent's reply is still being generated and AHP does not support cancelling the turn
 - **THEN** the system does not speak any further text of the interrupted turn, keeps that text in the conversation log, and sends the user's new message after the current turn ends
+
+#### Scenario: User speaks again while the new message waits
+
+- **WHEN** the user interrupted a turn that cannot be cancelled, spoke, and speaks again before that turn ends
+- **THEN** only the first new utterance is sent after the turn ends, and input stays not accepted until the reply to it has been spoken
 
 #### Scenario: Interrupted text kept
 
