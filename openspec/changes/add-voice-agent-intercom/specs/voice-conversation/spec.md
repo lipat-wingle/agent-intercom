@@ -51,7 +51,7 @@ The system SHALL let the user turn voice conversation on and off once the conver
 
 ### Requirement: Turn-taking
 
-The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message started it, or while reply speech is queued or playing, unless the user accepts input manually, and SHALL NOT send speech captured while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, and a short delay has passed.
+The system SHALL keep voice on/off and input acceptance as separate states. While voice is on, the system SHALL NOT accept voice input while an agent turn is in progress, whatever message started it, or while reply speech is queued or playing, unless the user accepts input manually, and SHALL NOT send speech that is captured or finishes recognition while input is not accepted. It SHALL accept input again automatically after the agent's turn has ended, all of the turn's text has been spoken, and a short delay has passed.
 
 #### Scenario: User speaks while the reply is generated
 
@@ -62,6 +62,11 @@ The system SHALL keep voice on/off and input acceptance as separate states. Whil
 
 - **WHEN** voice is on, an agent reply is being spoken, and the user speaks without accepting input manually
 - **THEN** no message is sent
+
+#### Scenario: Utterance recognized after the previous one was sent
+
+- **WHEN** the user says two utterances in a row and the second finishes recognition after the first was sent
+- **THEN** only the first is sent
 
 #### Scenario: Reply to a message not sent by voice
 
