@@ -167,7 +167,7 @@ Run in Ubuntu 24.04 on WSL 2 on the Windows PC with the Ubuntu `ffmpeg` package 
 
 - `whisper-cli -f -` reads a WAV stream on stdin until end of input. It fails with `failed to open audio data from stdin` when the stream is raw PCM, so the helper must pass each utterance as WAV, a header followed by its PCM samples. A header comes only at the start of an FFmpeg `-f wav` stream, so slices of one continuous capture need a header each.
 - With input from stdin the output file name defaults to `-`, which turns off the printing of segments, so stdout stays empty. `-otxt -of -` writes the text on stdout.
-- One `whisper-cli` process transcribes one stdin stream, so the helper starts a process per utterance, and each process loads the model again. The latencies below include that load. A long-running process would need `whisper-server`, which opens an HTTP port.
+- One `whisper-cli` process transcribes one stdin stream, so the helper starts a process per utterance, and each process loads the model again. The latencies below include that load. A long-running recognizer would be the helper's own program built on the whisper.cpp library (decision 3), because `whisper-server` opens an HTTP port.
 - Voice activity detection (`--vad -vm ggml-silero-v5.1.2.bin`): on 3 s of pink noise the model alone returned a hallucinated text, and with detection on the output was empty. `-vspd 5000` (minimum speech duration longer than the 4.9 s utterance) dropped the utterance, so the minimum speech duration option works as decision 3 expects.
 - The Windows release build (`whisper-bin-x64.zip` of the `b5907` release) contains `whisper-cli.exe`. The tagged `v1.9.x` releases carry no binaries.
 
