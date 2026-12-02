@@ -196,7 +196,7 @@ A throwaway extension with `extensionKind: ["ui"]` reported the same `globalStor
 
 ### Not checked
 
-The placement and command check on a Remote-SSH host was skipped. A Remote-SSH window runs the workspace extension host on the remote machine in the same way as a dev container window, where the check passed.
+The placement and command check on a Remote-SSH host was skipped and moved to task 8.3. A Remote-SSH window runs the workspace extension host on the remote machine in the same way as a dev container window, where the check passed.
 
 ### Chosen values
 
