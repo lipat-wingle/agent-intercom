@@ -106,16 +106,36 @@ The webview developer tools reported `Permissions policy violation: microphone i
 
 ## Spike result (task 1.4, partial)
 
-Run on 2026-12-02 on Linux x86_64 (Intel Core i9-10900K, 20 threads, no GPU, no sound device, in the dev container) with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode. Only the checks that need no microphone, no running VS Code, and no other operating system were run. Windows, macOS, a Remote-SSH host, and the VS Code checks are still open (see the end of this section), so task 1.4 stays unchecked.
+Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. macOS, Linux with a microphone, a Remote-SSH host, and the profile check are still open (see the end of this section), so task 1.4 stays unchecked.
 
-### FFmpeg
+### Extension hosts and playback
 
-| Check                                            | Result                                                                                                                                                                               |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `volume` filter changes the level                | `-af volume=0.5` lowered the measured mean volume from -24.2 dB to -30.2 dB (6 dB), so the input level can be applied in the helper                                                  |
-| Linux capture inputs in the static build         | It lists `alsa` but not `pulse`; `-f pulse -i default` fails with `Invalid argument`. The CI build of task 1.6 must enable `libpulse` to get the `pulse` input that decision 2 names |
-| Capture from a missing device                    | With no sound device, `-f alsa -i hw:0` fails with `Input/output error`, and `-sources alsa` lists only the `null` device; how FFmpeg reports a denied microphone was not checked    |
-| Microphone names, default microphone, same names | Not checked: no sound device in the container                                                                                                                                        |
+Throwaway extensions packaged as local VSIX files were installed from the dev container window.
+
+- An extension with `extensionKind: ["workspace"]` was installed in the dev container and reported `platform` `linux`. An extension with `extensionKind: ["ui"]` and `"api": "none"` was installed locally and reported `win32`. Both reported `vscode.env.remoteName` `dev-container`, because it names the remote of the window also in the local extension host; the platform, not `remoteName`, tells the hosts apart.
+- Each extension called a command of the other through `vscode.commands.executeCommand` and received the object it returned.
+- A webview view with `retainContextWhenHidden` played a tone every second and posted a message per tone to the extension host. The tones stayed audible, messages kept arriving with no gap over 1.5 s, and the `AudioContext` stayed `running` while the view was hidden (`onDidChangeVisibility` reported `false`), while the sidebar was closed, after switching to another view container, and while the window was minimized. `document.visibilityState` stayed `visible`.
+
+### FFmpeg on Windows
+
+| Check                   | Result                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Microphone list         | `-list_devices true -f dshow -i dummy` lists each audio device with an alternative name of the form `@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\wave_{<GUID>}`. Names are UTF-8; read through a PowerShell pipe, Japanese names were garbled, so the helper must decode the output as UTF-8 |
+| Capture                 | Capture by the alternative name worked and delivered 44.1 kHz stereo 16-bit PCM                                                                                                                                                                                                                    |
+| `volume` filter         | One capture written twice, once with `-af volume=0.5`, measured -27.9 dB and -33.9 dB (6.0 dB)                                                                                                                                                                                                     |
+| Default microphone      | The list marks no default, and its order changed when AirPods connected. The GUID in `wave_{<GUID>}` equals the GUID of the endpoint ID that Core Audio returns for the default capture endpoint (`GetDefaultAudioEndpoint`), so the helper finds the default microphone through it                |
+| Names                   | The endpoint name (`AirPods Pro - Find My Hands-Free`) differs from the name in the list (`AirPods Pro - Find My`), so a match by name fails                                                                                                                                                       |
+| Same names              | The GUID is per endpoint, so it tells apart two microphones with the same name; two microphones with the same name were not connected                                                                                                                                                              |
+| Device without a source | A virtual device with nothing connected captured silence (-91 dB) without an error                                                                                                                                                                                                                 |
+| Denied microphone       | With "Let desktop apps access your microphone" off, capture failed with `Could not find output pin from audio only capture device` and `Error opening input: I/O error`. The message does not name the denial, so the helper cannot tell it apart from other failures to open the device           |
+
+### FFmpeg on Linux in the dev container
+
+| Check                                    | Result                                                                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `volume` filter changes the level        | `-af volume=0.5` lowered the measured mean volume from -24.2 dB to -30.2 dB (6 dB)                                                                                                   |
+| Linux capture inputs in the static build | It lists `alsa` but not `pulse`; `-f pulse -i default` fails with `Invalid argument`. The CI build of task 1.6 must enable `libpulse` to get the `pulse` input that decision 2 names |
+| Capture from a missing device            | With no sound device, `-f alsa -i hw:0` fails with `Input/output error`, and `-sources alsa` lists only the `null` device                                                            |
 
 ### whisper.cpp
 
@@ -123,10 +143,11 @@ Run on 2026-12-02 on Linux x86_64 (Intel Core i9-10900K, 20 threads, no GPU, no 
 - With input from stdin the output file name defaults to `-`, which turns off the printing of segments, so stdout stays empty. `-otxt -of -` writes the text on stdout.
 - One `whisper-cli` process transcribes one stdin stream, so the helper starts a process per utterance, and each process loads the model again. The latencies below include that load. A long-running process would need `whisper-server`, which opens an HTTP port.
 - Voice activity detection (`--vad -vm ggml-silero-v5.1.2.bin`): on 3 s of pink noise the model alone returned a hallucinated text, and with detection on the output was empty. `-vspd 5000` (minimum speech duration longer than the 4.9 s utterance) dropped the utterance, so the minimum speech duration option works as decision 3 expects.
+- The Windows release build (`whisper-bin-x64.zip` of the `b5907` release) contains `whisper-cli.exe`. The tagged `v1.9.x` releases carry no binaries.
 
 ### Accuracy and latency per model
 
-10 utterances each from Common Voice 8.0 Japanese (`japanese-asr/ja_asr.common_voice_8_0`, mean 4.9 s) and LibriSpeech `clean` (`hf-internal-testing/librispeech_asr_dummy`, mean 11.0 s), converted to 16 kHz mono, run with `-t 4`. Latency is the time from the start of FFmpeg to the end of `whisper-cli`. The Japanese error rate is a character error rate against the dataset transcription with punctuation and spaces removed; it counts a different spelling of the same word (for example `私` for `わたし`) as an error, so it overstates the real errors. The English error rate is a word error rate on lowercased text without punctuation.
+In the dev container: 10 utterances each from Common Voice 8.0 Japanese (`japanese-asr/ja_asr.common_voice_8_0`, mean 4.9 s) and LibriSpeech `clean` (`hf-internal-testing/librispeech_asr_dummy`, mean 11.0 s), converted to 16 kHz mono, run with `-t 4`. Latency is the time from the start of FFmpeg to the end of `whisper-cli`. The Japanese error rate is a character error rate against the dataset transcription with punctuation and spaces removed; it counts a different spelling of the same word (for example `私` for `わたし`) as an error, so it overstates the real errors. The English error rate is a word error rate on lowercased text without punctuation.
 
 | Model  | Japanese error rate | Japanese latency | English error rate | English latency |
 | ------ | ------------------- | ---------------- | ------------------ | --------------- |
@@ -135,12 +156,13 @@ Run on 2026-12-02 on Linux x86_64 (Intel Core i9-10900K, 20 threads, no GPU, no 
 | small  | 25.0%               | 3.67 s           | 9.8%               | 3.99 s          |
 | medium | 16.8%               | 13.05 s          | 6.7%               | 13.58 s         |
 
-`medium` takes about 2.7 times as long as the audio on this CPU, so it cannot keep up with a conversation. `small` answers a 5 s utterance in under 4 s. These numbers come from one CPU and a small sample, so the choice of the model, the minimum speech duration, and the maximum utterance length stays open until the same measurement runs on the Windows and macOS machines, with a microphone.
+On Windows, `whisper-cli.exe` with `-t 4` transcribed the 11 s `samples/jfk.wav` of whisper.cpp correctly in 1.44 s with `base` and 3.89 s with `small`, close to the dev container.
+
+Latency barely grows with the length of the audio (`medium` took 13.05 s for 4.9 s and 13.58 s for 11.0 s), so most of it is the model load of each process. With `medium` that load alone keeps a reply waiting over 10 s, too long for a conversation. These numbers come from one CPU and a small sample.
 
 ### Still open for task 1.4
 
-- Placement of `agent-intercom` and `agent-intercom-audio` in the two extension hosts, and command calls across them, with locally packaged VSIX files (the helper package is added in task 1.5).
-- FFmpeg microphone listing and capture on Windows and macOS, the identifier that tells apart two microphones with the same name, the default microphone, and how FFmpeg reports a denied microphone.
-- Playback while the audio webview view is collapsed or its container is hidden.
+- FFmpeg microphone listing, capture, `volume` filter, default microphone, same names, and a denied microphone on macOS (`avfoundation`) and on Linux with a microphone (`pulse`).
+- The placement and command check on a Remote-SSH host.
 - The helper's Default-profile global storage found from a window on another profile.
-- Runs in a dev container and on a Remote-SSH host.
+- The choice of the model, the minimum speech duration, and the maximum utterance length.
