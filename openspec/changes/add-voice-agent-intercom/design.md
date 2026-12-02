@@ -104,9 +104,9 @@ Run on 2026-11-29 and 2026-11-30 with a temporary command that opened a webview 
 
 The webview developer tools reported `Permissions policy violation: microphone is not allowed in this document`. VS Code creates the webview iframe without the `microphone` permission, and an extension cannot change it, so a webview cannot capture audio in any environment. In the hidden-playback check, 30 tones scheduled one second apart all played on time while the panel was behind another tab, and `document.visibilityState` stayed `visible`, so it does not reflect the hiding. The checks that depend on capture (selected microphone, input level, recognition while hidden) and `setSinkId` were not run, and playback in a webview view, which decision 2 uses, was not checked; task 1.4 checks it. Decisions 2, 3, 4, 11, and 12 follow from this result.
 
-## Spike result (task 1.4, partial)
+## Spike result (task 1.4)
 
-Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. The checks on macOS ran on a separate MacBook Air, and the checks on Linux with a microphone ran in Ubuntu on WSL 2 on the Windows PC (see below). The profile check ran on Windows. The Remote-SSH check was skipped, and the choice of the model and the utterance lengths is still open (see the end of this section), so task 1.4 stays unchecked.
+Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. The checks on macOS ran on a separate MacBook Air, and the checks on Linux with a microphone ran in Ubuntu on WSL 2 on the Windows PC (see below). The profile check ran on Windows, and the Remote-SSH check was skipped (see Not checked).
 
 ### Extension hosts and playback
 
@@ -198,6 +198,8 @@ A throwaway extension with `extensionKind: ["ui"]` reported the same `globalStor
 
 The placement and command check on a Remote-SSH host was skipped. A Remote-SSH window runs the workspace extension host on the remote machine in the same way as a dev container window, where the check passed.
 
-### Still open for task 1.4
+### Chosen values
 
-- The choice of the model, the minimum speech duration, and the maximum utterance length.
+- Model: `small` (`ggml-small.bin`, 488 MB). It recognized Japanese better than `base`, which misheard words and repeated sentences from the microphone, and it answers in about 4 s on the CPU of the Windows PC and in about 1 s on the MacBook Air. `medium` keeps a reply waiting over 10 s.
+- Minimum speech duration: 0.3 s, short enough to keep a one-word answer such as "はい". This value was not measured in the spike.
+- Maximum utterance length: 30 s, the length of the window whisper.cpp transcribes at once.
