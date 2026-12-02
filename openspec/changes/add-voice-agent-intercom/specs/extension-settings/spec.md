@@ -8,7 +8,7 @@ Defines the user-configurable settings of the extension and how they are validat
 
 ### Requirement: Configurable settings
 
-The system SHALL let the user configure: AHP connection mode, and for the `manual` mode the AHP URL and port; TTS engine, output speaker, volume; VOICEVOX address, port, speaker; STT engine, microphone, input level; start prompt; automatic selection sharing; and conversation language. The `manual` mode connection token SHALL be kept in secret storage, not in settings, as the ahp-connection spec specifies.
+The system SHALL let the user configure: AHP connection mode, and for the `manual` mode the AHP URL and port; TTS engine, volume; VOICEVOX address, port, speaker; STT engine, microphone, input level; start prompt; automatic selection sharing; and conversation language. The `manual` mode connection token SHALL be kept in secret storage, not in settings, as the ahp-connection spec specifies.
 
 #### Scenario: Setting persisted
 
