@@ -106,7 +106,7 @@ The webview developer tools reported `Permissions policy violation: microphone i
 
 ## Spike result (task 1.4, partial)
 
-Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. The checks on macOS ran on a separate MacBook Air (see below). Linux with a microphone, a Remote-SSH host, and the profile check are still open (see the end of this section), so task 1.4 stays unchecked.
+Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. The checks on macOS ran on a separate MacBook Air, and the checks on Linux with a microphone ran in Ubuntu on WSL 2 on the Windows PC (see below). A Remote-SSH host and the profile check are still open (see the end of this section), so task 1.4 stays unchecked.
 
 ### Extension hosts and playback
 
@@ -142,6 +142,19 @@ Run on a MacBook Air (Apple silicon, 8 threads, macOS 27.2.1) with FFmpeg 9.1 an
 | Same names         | The `uid` is per device, so it tells apart two microphones with the same name; whether `avfoundation` accepts the `uid` to select a device, and two such microphones, were not checked                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Denied microphone  | With Terminal turned off under Privacy & Security > Microphone and Terminal restarted, `-i ":default"` printed `Failed to create AV capture input device` and then did not exit until it was stopped with Ctrl+C, so the helper needs a time limit on opening the device. After turning it back on and restarting Terminal, capture exited with code 0 and recorded sound (-42.5 dB). A change of the permission took effect only after Terminal restarted; without the restart, a denial in the permission prompt gave exit code 0 and silence (-91 dB), which is not the behavior of a denied app |
 
+### FFmpeg on Linux with a microphone
+
+Run in Ubuntu 24.04 on WSL 2 on the Windows PC with the Ubuntu `ffmpeg` package (6.1.1) and the whisper.cpp `b5907` `ubuntu-x64` release build. WSLg's PulseAudio server passes the Windows default microphone (AirPods Pro) to Linux as one source, `RDPSource`, so the list, the default, and the same-name checks saw a single microphone; a Linux desktop with its own sound devices was not checked.
+
+| Check                  | Result                                                                                                                                                                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Microphone list        | `-sources pulse` lists each source by its name and description and marks the default with `*`. It also lists `.monitor` sources, which loop back a speaker and must be filtered out                                                                                                                 |
+| Capture                | Capture by source name worked and delivered 48 kHz 2-channel 16-bit PCM                                                                                                                                                                                                                             |
+| `volume` filter        | One capture written twice, once with `-af volume=0.5`, measured -23.5 dB and -29.5 dB (6.0 dB)                                                                                                                                                                                                      |
+| Default microphone     | `-i default` captures from the default source, which `pactl get-default-source` and the `*` in `-sources pulse` also name                                                                                                                                                                           |
+| Same names             | The source name is a unique identifier in PulseAudio                                                                                                                                                                                                                                                |
+| Unavailable microphone | With no reachable sound server, capture exited at once with code 253 and `No such process`; with a missing source name, with code 251 and `Input/output error`. Linux has no OS permission for microphone access by desktop apps outside sandboxes such as Flatpak and Snap, which were not checked |
+
 ### FFmpeg on Linux in the dev container
 
 | Check                                    | Result                                                                                                                                                                               |
@@ -173,11 +186,12 @@ On Windows, `whisper-cli.exe` with `-t 4` transcribed the 11 s `samples/jfk.wav`
 
 On the MacBook Air, the Homebrew `whisper-cli` with `-t 4` transcribed a 7 s Japanese sentence read into the microphone in 1.18 s with `small` and the 11 s `jfk.wav` in 0.42 s with `base` and 0.72 s with `small`. The first run (`base`, Japanese) took 8.7 s, which points to a one-time start-up cost on first use. `base` transcribed the sentence with one character missing; `small` misheard one word and repeated part of the sentence at the end. The stdin pipe (`-f wav` in, `-otxt -of -` out) worked as on Linux.
 
+In Ubuntu on WSL 2 on the Windows PC, `-t 4` took 1.25 s with `base` and 4.25 s with `small` for the 7 s Japanese sentence and 1.14 s and 3.82 s for `jfk.wav`. `base` misheard two words and repeated the sentence; `small` misheard one word.
+
 Latency barely grows with the length of the audio (`medium` took 13.05 s for 4.9 s and 13.58 s for 11.0 s), so most of it is the model load of each process. With `medium` that load alone keeps a reply waiting over 10 s, too long for a conversation. These numbers come from one CPU and a small sample.
 
 ### Still open for task 1.4
 
-- FFmpeg microphone listing, capture, `volume` filter, default microphone, same names, and a denied microphone on Linux with a microphone (`pulse`).
 - Whether `avfoundation` selects a device by its `uid`, since the index changes when devices are added or removed.
 - The placement and command check on a Remote-SSH host.
 - The helper's Default-profile global storage found from a window on another profile.
