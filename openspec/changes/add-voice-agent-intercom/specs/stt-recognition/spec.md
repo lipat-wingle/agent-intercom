@@ -112,7 +112,7 @@ The system SHALL deliver each finalized transcription as a user message to the c
 
 #### Scenario: Utterance longer than the maximum length
 
-- **WHEN** the user keeps speaking past the maximum utterance length
+- **WHEN** the user keeps speaking past the maximum utterance length for longer than the minimum speech duration
 - **THEN** the speech up to the maximum length is sent and the user is told that the rest was not sent
 
 #### Scenario: Nothing recognized
@@ -126,8 +126,13 @@ The system SHALL report STT failures, including denied microphone permission, to
 
 #### Scenario: Permission denied
 
-- **WHEN** the OS denies microphone access
+- **WHEN** the OS denies microphone access and the microphone cannot be opened
 - **THEN** the system shows an error explaining that microphone access is required and keeps voice conversation off
+
+#### Scenario: Microphone delivers only silence
+
+- **WHEN** voice conversation is on and the microphone delivers only digital silence for the first few seconds of a capture
+- **THEN** the system shows a notice asking the user to check the OS microphone permission, the device, and the input level, and keeps voice conversation on
 
 #### Scenario: Recognizer or microphone fails during a conversation
 
