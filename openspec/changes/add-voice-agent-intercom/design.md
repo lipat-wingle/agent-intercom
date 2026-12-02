@@ -199,6 +199,8 @@ A throwaway extension with `extensionKind: ["ui"]` reported the same `globalStor
 
 The placement and command check on a Remote-SSH host was skipped and moved to task 8.3. A Remote-SSH window runs the workspace extension host on the remote machine in the same way as a dev container window, where the check passed.
 
+The macOS checks ran in Terminal, so the microphone permission belonged to Terminal. The permission prompt on first use, a denial, and the open time limit for FFmpeg started by the helper in VS Code were not checked and are in task 5.2.
+
 ### Chosen values
 
 - Model: `small` (`ggml-small.bin`, 488 MB). It recognized Japanese better than `base`, which misheard words and repeated sentences from the microphone, and it answers in about 4 s on the CPU of the Windows PC and in about 1 s on the MacBook Air. `medium` keeps a reply waiting over 10 s.
