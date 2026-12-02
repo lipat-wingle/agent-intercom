@@ -1,0 +1,47 @@
+{
+  "name": "agent-intercom-audio",
+  "displayName": "Agent Intercom Audio",
+  "description": "Microphone capture and speech recognition helper for Agent Intercom",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "publisher": "lipatworks",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lipat-wingle/agent-intercom.git",
+    "directory": "agent-intercom-audio"
+  },
+  "engines": {
+    "vscode": "^1.100.0",
+    "node": ">=22"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "api": "none",
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentIntercomAudio.getProtocolVersion",
+        "title": "Agent Intercom Audio: Get Protocol Version"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "agentIntercomAudio.getProtocolVersion",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "typecheck": "tsc --noEmit -p ./",
+    "pretest": "npm run clean && npm run compile",
+    "test": "node --test \"out/test/**/*.test.js\"",
+    "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
+    "package": "vsce package --no-dependencies"
+  }
+}

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { URL } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 import { defineConfig } from '@vscode/test-cli';
 
 const { engines } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
@@ -11,6 +11,12 @@ if (!minimumVersion) {
 
 export default defineConfig({
   files: 'out/test/**/*.test.js',
+  // Load the helper from the repository. The dependency is not on the Marketplace yet.
+  extensionDevelopmentPath: [
+    fileURLToPath(new URL('.', import.meta.url)),
+    fileURLToPath(new URL('./agent-intercom-audio', import.meta.url)),
+  ],
+  skipExtensionDependencies: true,
   version: minimumVersion,
   mocha: { ui: 'tdd', timeout: 20000 },
 });
