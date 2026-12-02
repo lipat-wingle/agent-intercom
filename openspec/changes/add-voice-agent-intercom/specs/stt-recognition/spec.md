@@ -112,7 +112,7 @@ The system SHALL deliver each finalized transcription as a user message to the c
 
 #### Scenario: Utterance longer than the maximum length
 
-- **WHEN** the user keeps speaking past the maximum utterance length
+- **WHEN** the user keeps speaking past the maximum utterance length for longer than the minimum speech duration
 - **THEN** the speech up to the maximum length is sent and the user is told that the rest was not sent
 
 #### Scenario: Nothing recognized
