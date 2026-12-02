@@ -106,7 +106,7 @@ The webview developer tools reported `Permissions policy violation: microphone i
 
 ## Spike result (task 1.4, partial)
 
-Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. macOS, Linux with a microphone, a Remote-SSH host, and the profile check are still open (see the end of this section), so task 1.4 stays unchecked.
+Run on 2026-12-02 on one PC (Intel Core i9-10900K, 20 threads, no GPU) running VS Code on Windows with the workspace in a dev container. The checks inside the dev container ran on Linux x86_64 with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode; the container has no sound device. The checks on Windows used the FFmpeg 9.1 essentials build from gyan.dev, the whisper.cpp `b5907` release build, and AirPods Pro as the microphone. The checks on macOS ran on a separate MacBook Air (see below). Linux with a microphone, a Remote-SSH host, and the profile check are still open (see the end of this section), so task 1.4 stays unchecked.
 
 ### Extension hosts and playback
 
@@ -128,6 +128,19 @@ Throwaway extensions packaged as local VSIX files were installed from the dev co
 | Same names              | The GUID is per endpoint, so it tells apart two microphones with the same name; two microphones with the same name were not connected                                                                                                                                                              |
 | Device without a source | A virtual device with nothing connected captured silence (-91 dB) without an error                                                                                                                                                                                                                 |
 | Denied microphone       | With "Let desktop apps access your microphone" off, capture failed with `Could not find output pin from audio only capture device` and `Error opening input: I/O error`. The message does not name the denial, so the helper cannot tell it apart from other failures to open the device           |
+
+### FFmpeg on macOS
+
+Run on a MacBook Air (Apple silicon, 8 threads, macOS 27.2.1) with FFmpeg 9.1 and whisper.cpp from Homebrew, in Terminal, with the built-in microphone.
+
+| Check              | Result                                                                                                                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Microphone list    | `-f avfoundation -list_devices true -i ""` lists each audio device with an index and a `uid` (for example `[0] MacBook Airのマイク [uid:BuiltInMicrophoneDevice]`)                                                                 |
+| Capture            | Capture by index (`-i ":0"`) worked and delivered 48 kHz mono 32-bit float PCM                                                                                                                                                     |
+| `volume` filter    | One capture written twice, once with `-af volume=0.5`, measured -32.7 dB and -38.7 dB (6.0 dB)                                                                                                                                     |
+| Default microphone | `-i ":default"` captures from the default input, which `system_profiler SPAudioDataType` also names                                                                                                                                |
+| Same names         | The `uid` is per device, so it tells apart two microphones with the same name; whether `avfoundation` accepts the `uid` to select a device, and two such microphones, were not checked                                             |
+| Denied microphone  | After `tccutil reset Microphone com.apple.Terminal` and "Don't Allow" in the permission prompt, capture exited with code 0 and wrote silence (-91 dB). FFmpeg does not report the denial, so the helper must detect it another way |
 
 ### FFmpeg on Linux in the dev container
 
@@ -158,11 +171,14 @@ In the dev container: 10 utterances each from Common Voice 8.0 Japanese (`japane
 
 On Windows, `whisper-cli.exe` with `-t 4` transcribed the 11 s `samples/jfk.wav` of whisper.cpp correctly in 1.44 s with `base` and 3.89 s with `small`, close to the dev container.
 
+On the MacBook Air, the Homebrew `whisper-cli` with `-t 4` transcribed a 7 s Japanese sentence read into the microphone in 1.18 s with `small` and the 11 s `jfk.wav` in 0.42 s with `base` and 0.72 s with `small`. The first run (`base`, Japanese) took 8.7 s, which points to a one-time start-up cost on first use. `base` transcribed the sentence with one character missing; `small` misheard one word and repeated part of the sentence at the end. The stdin pipe (`-f wav` in, `-otxt -of -` out) worked as on Linux.
+
 Latency barely grows with the length of the audio (`medium` took 13.05 s for 4.9 s and 13.58 s for 11.0 s), so most of it is the model load of each process. With `medium` that load alone keeps a reply waiting over 10 s, too long for a conversation. These numbers come from one CPU and a small sample.
 
 ### Still open for task 1.4
 
-- FFmpeg microphone listing, capture, `volume` filter, default microphone, same names, and a denied microphone on macOS (`avfoundation`) and on Linux with a microphone (`pulse`).
+- FFmpeg microphone listing, capture, `volume` filter, default microphone, same names, and a denied microphone on Linux with a microphone (`pulse`).
+- Whether `avfoundation` selects a device by its `uid`, since the index changes when devices are added or removed.
 - The placement and command check on a Remote-SSH host.
 - The helper's Default-profile global storage found from a window on another profile.
 - The choice of the model, the minimum speech duration, and the maximum utterance length.
