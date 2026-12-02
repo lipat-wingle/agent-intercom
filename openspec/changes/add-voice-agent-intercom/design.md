@@ -103,3 +103,44 @@ Run on 2026-11-29 and 2026-11-30 with a temporary command that opened a webview 
 | Playback while the panel is hidden behind another editor tab | Worked                                            |
 
 The webview developer tools reported `Permissions policy violation: microphone is not allowed in this document`. VS Code creates the webview iframe without the `microphone` permission, and an extension cannot change it, so a webview cannot capture audio in any environment. In the hidden-playback check, 30 tones scheduled one second apart all played on time while the panel was behind another tab, and `document.visibilityState` stayed `visible`, so it does not reflect the hiding. The checks that depend on capture (selected microphone, input level, recognition while hidden) and `setSinkId` were not run, and playback in a webview view, which decision 2 uses, was not checked; task 1.4 checks it. Decisions 2, 3, 4, 11, and 12 follow from this result.
+
+## Spike result (task 1.4, partial)
+
+Run on 2026-12-02 on Linux x86_64 (Intel Core i9-10900K, 20 threads, no GPU, no sound device, in the dev container) with the static FFmpeg 7.0.2 build from johnvansickle.com and whisper.cpp at commit `1978877` built with CMake in Release mode. Only the checks that need no microphone, no running VS Code, and no other operating system were run. Windows, macOS, a Remote-SSH host, and the VS Code checks are still open (see the end of this section), so task 1.4 stays unchecked.
+
+### FFmpeg
+
+| Check                                            | Result                                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `volume` filter changes the level                | `-af volume=0.5` lowered the measured mean volume from -24.2 dB to -30.2 dB (6 dB), so the input level can be applied in the helper                                                  |
+| Linux capture inputs in the static build         | It lists `alsa` but not `pulse`; `-f pulse -i default` fails with `Invalid argument`. The CI build of task 1.6 must enable `libpulse` to get the `pulse` input that decision 2 names |
+| Capture from a missing device                    | With no sound device, `-f alsa -i hw:0` fails with `Input/output error`, and `-sources alsa` lists only the `null` device; how FFmpeg reports a denied microphone was not checked    |
+| Microphone names, default microphone, same names | Not checked: no sound device in the container                                                                                                                                        |
+
+### whisper.cpp
+
+- `whisper-cli -f -` reads a WAV stream on stdin until end of input. It fails with `failed to open audio data from stdin` when the stream is raw PCM, so the helper must pass FFmpeg output as `-f wav`.
+- With input from stdin the output file name defaults to `-`, which turns off the printing of segments, so stdout stays empty. `-otxt -of -` writes the text on stdout.
+- One `whisper-cli` process transcribes one stdin stream, so the helper starts a process per utterance, and each process loads the model again. The latencies below include that load. A long-running process would need `whisper-server`, which opens an HTTP port.
+- Voice activity detection (`--vad -vm ggml-silero-v5.1.2.bin`): on 3 s of pink noise the model alone returned a hallucinated text, and with detection on the output was empty. `-vspd 5000` (minimum speech duration longer than the 4.9 s utterance) dropped the utterance, so the minimum speech duration option works as decision 3 expects.
+
+### Accuracy and latency per model
+
+10 utterances each from Common Voice 8.0 Japanese (`japanese-asr/ja_asr.common_voice_8_0`, mean 4.9 s) and LibriSpeech `clean` (`hf-internal-testing/librispeech_asr_dummy`, mean 11.0 s), converted to 16 kHz mono, run with `-t 4`. Latency is the time from the start of FFmpeg to the end of `whisper-cli`. The Japanese error rate is a character error rate against the dataset transcription with punctuation and spaces removed; it counts a different spelling of the same word (for example `私` for `わたし`) as an error, so it overstates the real errors. The English error rate is a word error rate on lowercased text without punctuation.
+
+| Model  | Japanese error rate | Japanese latency | English error rate | English latency |
+| ------ | ------------------- | ---------------- | ------------------ | --------------- |
+| tiny   | 37.8%               | 0.63 s           | 9.4%               | 0.64 s          |
+| base   | 31.6%               | 1.02 s           | 9.8%               | 1.22 s          |
+| small  | 25.0%               | 3.67 s           | 9.8%               | 3.99 s          |
+| medium | 16.8%               | 13.05 s          | 6.7%               | 13.58 s         |
+
+`medium` takes about 2.7 times as long as the audio on this CPU, so it cannot keep up with a conversation. `small` answers a 5 s utterance in under 4 s. These numbers come from one CPU and a small sample, so the choice of the model, the minimum speech duration, and the maximum utterance length stays open until the same measurement runs on the Windows and macOS machines, with a microphone.
+
+### Still open for task 1.4
+
+- Placement of `agent-intercom` and `agent-intercom-audio` in the two extension hosts, and command calls across them, with locally packaged VSIX files (the helper package is added in task 1.5).
+- FFmpeg microphone listing and capture on Windows and macOS, the identifier that tells apart two microphones with the same name, the default microphone, and how FFmpeg reports a denied microphone.
+- Playback while the audio webview view is collapsed or its container is hidden.
+- The helper's Default-profile global storage found from a window on another profile.
+- Runs in a dev container and on a Remote-SSH host.
