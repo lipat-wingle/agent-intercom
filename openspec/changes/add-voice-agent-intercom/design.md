@@ -203,6 +203,6 @@ The macOS checks ran in Terminal, so the microphone permission belonged to Termi
 
 ### Chosen values
 
-- Model: `small` (`ggml-small.bin`, 488 MB). It recognized Japanese better than `base`, which misheard words and repeated sentences from the microphone, and it answers in about 4 s on the CPU of the Windows PC and in about 1 s on the MacBook Air. `medium` keeps a reply waiting over 10 s.
+- Model: `small` (`ggml-small.bin`, 488 MB). It had a lower Japanese error rate than `base` on Common Voice (25.0% against 31.6%); from the microphone the two were close, with `small` better in Ubuntu on WSL 2 and `base` better on the MacBook Air. It answers in about 4 s on the CPU of the Windows PC and in about 1 s on the MacBook Air. `medium` keeps a reply waiting over 10 s.
 - Minimum speech duration: 0.3 s, short enough to keep a one-word answer such as "はい". This value was not measured in the spike.
 - Maximum utterance length: 30 s, the length of the window whisper.cpp transcribes at once.
