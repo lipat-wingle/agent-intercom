@@ -126,7 +126,7 @@ The system SHALL report STT failures, including denied microphone permission, to
 
 #### Scenario: Permission denied
 
-- **WHEN** the OS denies microphone access
+- **WHEN** the OS denies microphone access and the microphone cannot be opened
 - **THEN** the system shows an error explaining that microphone access is required and keeps voice conversation off
 
 #### Scenario: Microphone delivers only silence
