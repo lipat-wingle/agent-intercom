@@ -8,6 +8,11 @@ import { defineConfig } from '@vscode/test-cli';
 const { engines } = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
 );
+// Test against the minimum version allowed by engines.vscode, as .vscode-test.mjs does.
+const minimumVersion = /^\^(\d+\.\d+\.\d+)$/.exec(engines.vscode)?.[1];
+if (!minimumVersion) {
+  throw new Error(`engines.vscode must be "^x.y.z", got "${engines.vscode}"`);
+}
 const helperDirectory = process.env.HELPER_DIR;
 if (helperDirectory === undefined) {
   throw new Error('Set HELPER_DIR to the extracted extension directory');
@@ -17,6 +22,6 @@ export default defineConfig({
   files: fileURLToPath(new URL('./fallback-host.test.cjs', import.meta.url)),
   extensionDevelopmentPath: helperDirectory,
   skipExtensionDependencies: true,
-  version: /^\^(\d+\.\d+\.\d+)$/.exec(engines.vscode)?.[1],
+  version: minimumVersion,
   mocha: { ui: 'tdd', timeout: 20000 },
 });
