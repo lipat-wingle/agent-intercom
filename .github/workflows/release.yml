@@ -33,7 +33,7 @@ jobs:
           - target: darwin-x64
             runner: macos-15-intel
           - target: darwin-arm64
-            runner: macos-15
+            runner: macos-26
           # glibc 2.28 is the oldest that VS Code supports on Linux.
           - target: linux-x64
             runner: ubuntu-24.04
