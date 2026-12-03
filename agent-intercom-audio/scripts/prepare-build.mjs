@@ -18,6 +18,10 @@ if (target === undefined) {
 const versions = loadVersions();
 const configureArgs = ffmpegConfigureArgs(versions, target);
 
+// A build without a target (prepare-fallback.mjs) in the same checkout leaves the marker that makes
+// the helper report voice as unsupported.
+rmSync(join(HELPER_ROOT, 'FALLBACK_BUILD'), { force: true });
+
 const buildDir = join(HELPER_ROOT, '.build');
 const downloads = join(buildDir, 'downloads');
 const sources = join(buildDir, 'src');
