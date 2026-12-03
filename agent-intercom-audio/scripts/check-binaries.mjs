@@ -153,7 +153,8 @@ export function findProblems(os, report, bundled) {
   return problems;
 }
 
-const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' });
+const run = (command, args) =>
+  execFileSync(command, args, { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
 
 function inspect(os, file) {
   if (os === 'linux') {
