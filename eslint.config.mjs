@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['out/**', 'node_modules/**', '.vscode-test/**'] },
+  { ignores: ['**/out/**', '**/node_modules/**', '.vscode-test/**'] },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   prettier,

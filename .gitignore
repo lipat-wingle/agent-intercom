@@ -153,3 +153,6 @@ vite.config.ts.timestamp-*
 
 # Personal devcontainer configuration
 .devcontainer/personal/
+
+# Packaged extensions
+*.vsix
