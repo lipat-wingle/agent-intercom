@@ -99,6 +99,10 @@ jobs:
         shell: bash
         working-directory: agent-intercom-audio
         run: npx vsce package --no-dependencies --target ${{ matrix.target }} -o helper-${{ matrix.target }}.vsix
+      # FFmpeg's `pulse` input uses the host's libpulse, which a desktop Linux has.
+      - name: Install libpulse
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpulse0
       - name: Check the package and start its programs
         shell: bash
         run: node agent-intercom-audio/scripts/verify-package.mjs agent-intercom-audio/helper-${{ matrix.target }}.vsix ${{ matrix.target }}

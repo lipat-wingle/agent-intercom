@@ -54,7 +54,9 @@ case "$os" in
     ;;
   win32)
     # Static C runtime, so that the binaries do not need the Visual C++ Redistributable.
-    args+=(-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded)
+    # CMP0091 makes CMake honor the runtime library setting, which whisper.cpp's old minimum
+    # CMake version would otherwise leave to the default (the dynamic runtime).
+    args+=(-DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded)
     ;;
   *)
     echo "Unknown OS: $os" >&2
@@ -70,7 +72,7 @@ cmake --install .build/whisper-build --config Release --prefix "$prefix"
 
 cp "$prefix"/bin/whisper-cli* "$root/bin/"
 if [ "$os" = win32 ]; then
-  cp "$prefix"/bin/*.dll "$root/bin/"
+  cp "$prefix"/bin/whisper*.dll "$prefix"/bin/ggml*.dll "$root/bin/"
 else
   # whisper.cpp's and ggml's shared libraries, including the CPU backend variants that whisper-cli
   # loads from its own directory. `cp -L` follows symbolic links.
