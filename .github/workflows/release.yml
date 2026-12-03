@@ -84,8 +84,13 @@ jobs:
         shell: bash
         run: agent-intercom-audio/scripts/build-whisper.sh win32
 
+      # objdump comes with the MSYS2 toolchain on Windows.
       - name: Check the libraries that the binaries need
-        shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
+        if: runner.os != 'Windows'
+        run: node agent-intercom-audio/scripts/check-binaries.mjs agent-intercom-audio/bin ${{ matrix.target }}
+      - name: Check the libraries that the binaries need
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
         run: node agent-intercom-audio/scripts/check-binaries.mjs agent-intercom-audio/bin ${{ matrix.target }}
       - name: Write ThirdPartyNotices.md
         shell: bash
