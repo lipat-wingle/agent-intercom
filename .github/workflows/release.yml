@@ -186,8 +186,9 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
-      - run: npx vsce publish --packagePath artifacts/helper-*.vsix
-      - run: npx vsce publish --packagePath artifacts/agent-intercom.vsix
+      # --skip-duplicate lets a re-run of a partly failed job skip the versions already published.
+      - run: npx vsce publish --skip-duplicate --packagePath artifacts/helper-*.vsix
+      - run: npx vsce publish --skip-duplicate --packagePath artifacts/agent-intercom.vsix
 
   release:
     needs: publish
