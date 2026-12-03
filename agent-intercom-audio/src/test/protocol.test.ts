@@ -29,3 +29,10 @@ test('reports voice as unsupported on a platform without a packaged target', () 
     });
   }
 });
+
+test('reports voice as unsupported in the build without a target, also on a packaged target', () => {
+  assert.deepEqual(getProtocolVersionResult('linux', 'x64', true), {
+    protocolVersion: PROTOCOL_VERSION,
+    voiceSupported: false,
+  });
+});

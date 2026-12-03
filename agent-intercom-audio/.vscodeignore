@@ -4,3 +4,7 @@
 !README.md
 !out/*.js
 !out/!(test)/**/*.js
+!FALLBACK_BUILD
+!ThirdPartyNotices.md
+!bin/**
+!models/**

@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { renderNotices } from './generate-notices.mjs';
+import { ffmpegConfigureArgs, loadVersions } from './third-party.mjs';
+
+const licenses = {
+  ffmpeg: 'FFMPEG LICENSE TEXT',
+  whisperCpp: 'WHISPER CPP LICENSE TEXT',
+  sileroVad: 'SILERO LICENSE TEXT',
+  openaiWhisper: 'OPENAI LICENSE TEXT',
+};
+
+test('states each component, its version, its source, and its license text', () => {
+  const versions = loadVersions();
+  const notices = renderNotices({ versions, target: 'linux-x64', licenses });
+  for (const expected of [
+    `FFmpeg ${versions.ffmpeg.version}`,
+    versions.ffmpeg.url,
+    versions.whisperCpp.commit,
+    versions.vadModel.file,
+    versions.whisperModel.file,
+    ...Object.values(licenses),
+  ]) {
+    assert.ok(notices.includes(expected), `missing ${expected}`);
+  }
+});
+
+test("states FFmpeg's configure options for the target", () => {
+  const versions = loadVersions();
+  for (const target of ['win32-x64', 'darwin-arm64', 'linux-arm64']) {
+    const notices = renderNotices({ versions, target, licenses });
+    assert.ok(notices.includes(`./configure ${ffmpegConfigureArgs(versions, target).join(' ')}`));
+  }
+});
+
+test('mentions that libpulse is the single unbundled library, on Linux only', () => {
+  const versions = loadVersions();
+  assert.match(renderNotices({ versions, target: 'linux-x64', licenses }), /libpulse/);
+  assert.doesNotMatch(renderNotices({ versions, target: 'darwin-x64', licenses }), /libpulse/);
+});
+
+test('builds FFmpeg as LGPL', () => {
+  const versions = loadVersions();
+  const args = ffmpegConfigureArgs(versions, 'linux-x64');
+  assert.ok(!args.includes('--enable-gpl') && !args.includes('--enable-nonfree'));
+  assert.ok(args.includes('--disable-everything'));
+});

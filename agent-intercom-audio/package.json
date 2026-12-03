@@ -41,7 +41,7 @@
     "typecheck": "tsc --noEmit -p ./",
     "pretest": "npm run clean && npm run compile",
     "vscode:prepublish": "npm run clean && npm run compile",
-    "test": "node --test \"out/test/**/*.test.js\"",
+    "test": "node --test \"out/test/**/*.test.js\" \"scripts/*.test.mjs\"",
     "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
     "package": "vsce package --no-dependencies"
   }

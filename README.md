@@ -6,6 +6,12 @@ The dev container starts a [VOICEVOX engine](https://github.com/VOICEVOX/voicevo
 
 This repository holds two extensions: `agent-intercom` at the root and its helper `agent-intercom-audio` in [agent-intercom-audio/](agent-intercom-audio/). `npm run compile`, `npm run typecheck`, `npm test`, and `npm run package` cover both, and the debug launch and the extension tests load both from the repository.
 
+## Releasing
+
+[.github/workflows/release.yml](.github/workflows/release.yml) builds and checks both extensions on every pull request that changes the helper. It builds FFmpeg (LGPL, only the capture inputs, the `volume` filter, resampling, and PCM output) and whisper.cpp (every CPU backend variant) for each of `win32-x64`, `darwin-x64`, `darwin-arm64`, `linux-x64`, and `linux-arm64`, with the Linux binaries built against glibc 2.28, the oldest that VS Code supports. A package without a target reports through the protocol version command that voice is not supported. The versions, checksums, and FFmpeg's configure options are in [agent-intercom-audio/third-party/versions.json](agent-intercom-audio/third-party/versions.json).
+
+Pushing a tag `v<version>`, where `<version>` is the `version` of both `package.json` files, publishes both extensions to the Visual Studio Marketplace and creates a GitHub Release with the packages and the FFmpeg source tarball. The publish job needs the repository secret `VSCE_PAT`, a Marketplace token for the publisher in `package.json`.
+
 ## Supported environments
 
 A VS Code webview cannot capture the microphone. The supported environments are documented when voice input is implemented.
