@@ -39,6 +39,16 @@ test('mentions that libpulse is the single unbundled library, on Linux only', ()
   assert.doesNotMatch(renderNotices({ versions, target: 'darwin-x64', licenses }), /libpulse/);
 });
 
+test("names the bundled programs with the target's executable suffix", () => {
+  const versions = loadVersions();
+  const windows = renderNotices({ versions, target: 'win32-x64', licenses });
+  assert.match(windows, /`bin\/ffmpeg\.exe`/);
+  assert.match(windows, /`bin\/whisper-cli\.exe`/);
+  const linux = renderNotices({ versions, target: 'linux-x64', licenses });
+  assert.match(linux, /`bin\/ffmpeg`/);
+  assert.match(linux, /`bin\/whisper-cli`/);
+});
+
 test('builds FFmpeg as LGPL', () => {
   const versions = loadVersions();
   const args = ffmpegConfigureArgs(versions, 'linux-x64');

@@ -8,6 +8,7 @@ import { HELPER_ROOT, ffmpegConfigureArgs, loadVersions, osOfTarget } from './th
 // source URLs, and license texts (design decision 12).
 export function renderNotices({ versions, target, licenses }) {
   const os = osOfTarget(target);
+  const exe = os === 'win32' ? '.exe' : '';
   const { ffmpeg, whisperCpp, vadModel, whisperModel } = versions;
   const fence = (text) => `\`\`\`\`text\n${text.replace(/^\s*\n/, '').trimEnd()}\n\`\`\`\`\n`;
   const sections = [
@@ -16,7 +17,7 @@ export function renderNotices({ versions, target, licenses }) {
     `## FFmpeg ${ffmpeg.version}`,
     [
       `- License: ${ffmpeg.license}, built without \`--enable-gpl\` and \`--enable-nonfree\``,
-      '- Bundled file: `bin/ffmpeg`',
+      `- Bundled file: \`bin/ffmpeg${exe}\``,
       `- Source: ${ffmpeg.url} (SHA-256 ${ffmpeg.sha256}). The same tarball is attached to the GitHub Release of this version of the extension.`,
       `- Configure options: \`./configure ${ffmpegConfigureArgs(versions, target).join(' ')}\``,
       ...(os === 'linux'
@@ -29,7 +30,7 @@ export function renderNotices({ versions, target, licenses }) {
     `## whisper.cpp ${whisperCpp.version}`,
     [
       `- License: ${whisperCpp.license}`,
-      '- Bundled files: `bin/whisper-cli`, `bin/*whisper*`, and `bin/*ggml*` (the shared libraries and the CPU backend variants)',
+      `- Bundled files: \`bin/whisper-cli${exe}\`, \`bin/*whisper*\`, and \`bin/*ggml*\` (the shared libraries and the CPU backend variants)`,
       `- Source: ${whisperCpp.repository} at commit ${whisperCpp.commit} (${whisperCpp.url}, SHA-256 ${whisperCpp.sha256})`,
     ].join('\n'),
     fence(licenses.whisperCpp),
