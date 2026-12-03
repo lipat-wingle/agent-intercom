@@ -24,6 +24,7 @@
     "prepare": "husky",
     "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
     "pretest": "npm run clean && npm run compile",
+    "vscode:prepublish": "npm run clean && tsc -p ./",
     "test": "if command -v xvfb-run >/dev/null; then xvfb-run -a vscode-test; else vscode-test; fi && npm test -w agent-intercom-audio",
     "package": "vsce package && npm run package -w agent-intercom-audio"
   },

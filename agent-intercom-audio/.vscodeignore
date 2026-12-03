@@ -1,4 +1,5 @@
 **
 !package.json
 !LICENSE
-!out/**/*.js
+!out/*.js
+!out/!(test)/**/*.js
