@@ -65,3 +65,15 @@ test('accepts the build without a target and rejects binaries in it', () => {
     /lacks FALLBACK_BUILD/,
   );
 });
+
+test('looks for the voice activity detection model that versions.json names', () => {
+  const versions = { vadModel: { file: 'ggml-silero-v9.9.9.bin' } };
+  const files = linuxFiles.map((name) =>
+    name.startsWith('models/') ? `models/${versions.vadModel.file}` : name,
+  );
+  assert.deepEqual(findPackageProblems(createPackage(files), 'linux-x64', versions), []);
+  assert.match(
+    findPackageProblems(createPackage(linuxFiles), 'linux-x64', versions).join('\n'),
+    /voice activity detection/,
+  );
+});

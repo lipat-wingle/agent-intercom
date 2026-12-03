@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { osOfTarget, tarCommand } from './third-party.mjs';
+import { loadVersions, osOfTarget, tarCommand } from './third-party.mjs';
 
 // Checks the contents of a packaged helper and, for a target, starts its programs from the
 // extracted package. The extension code is the same in every package, so the rest is not checked.
@@ -25,7 +25,7 @@ export function requiredBinaries(os) {
 }
 
 // Returns the problems of an extracted package. `kind` is a target or "fallback".
-export function findPackageProblems(extension, kind) {
+export function findPackageProblems(extension, kind, versions = loadVersions()) {
   const problems = [];
   const has = (path) => existsSync(join(extension, path));
   if (kind === 'fallback') {
@@ -38,7 +38,7 @@ export function findPackageProblems(extension, kind) {
   const os = osOfTarget(kind);
   if (has('FALLBACK_BUILD')) problems.push(`the package for ${kind} contains FALLBACK_BUILD`);
   if (!has('ThirdPartyNotices.md')) problems.push('ThirdPartyNotices.md is missing');
-  if (!has(join('models', 'ggml-silero-v5.1.2.bin'))) {
+  if (!has(join('models', versions.vadModel.file))) {
     problems.push('the voice activity detection model is missing');
   }
   const names = has('bin') ? readdirSync(join(extension, 'bin')) : [];
