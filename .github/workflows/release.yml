@@ -33,8 +33,9 @@ jobs:
             runner: windows-2025
           - target: darwin-x64
             runner: macos-15-intel
+          # macos-26 jobs are often cancelled because no arm64 runner picks them up.
           - target: darwin-arm64
-            runner: macos-26
+            runner: macos-15
           # glibc 2.28 is the oldest that VS Code supports on Linux.
           - target: linux-x64
             runner: ubuntu-24.04
