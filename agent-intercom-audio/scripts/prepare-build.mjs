@@ -21,9 +21,11 @@ const configureArgs = ffmpegConfigureArgs(versions, target);
 // A build without a target (prepare-fallback.mjs) in the same checkout leaves the marker that makes
 // the helper report voice as unsupported.
 rmSync(join(HELPER_ROOT, 'FALLBACK_BUILD'), { force: true });
-// The build scripts copy into bin/ without emptying it, and the package ships all of it, so remove the
-// binaries of an earlier build here, before both build scripts run.
-rmSync(join(HELPER_ROOT, 'bin'), { recursive: true, force: true });
+// The build scripts copy into bin/ and this script into models/ without emptying them, and the
+// package ships all of both, so remove the output of an earlier build here, before anything writes.
+for (const name of ['bin', 'models']) {
+  rmSync(join(HELPER_ROOT, name), { recursive: true, force: true });
+}
 
 const buildDir = join(HELPER_ROOT, '.build');
 const downloads = join(buildDir, 'downloads');
