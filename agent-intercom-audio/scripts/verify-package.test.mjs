@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { findPackageProblems } from './verify-package.mjs';
+
+// The temporary directories the tests create, removed after the last test.
+const temporaryDirectories = [];
+after(() => {
+  for (const directory of temporaryDirectories) rmSync(directory, { recursive: true, force: true });
+});
 
 function createPackage(files) {
   const directory = mkdtempSync(join(tmpdir(), 'package-'));
+  temporaryDirectories.push(directory);
   for (const name of files) {
     const path = join(directory, name);
     mkdirSync(join(path, '..'), { recursive: true });
@@ -108,6 +115,7 @@ function zipWithEmptyFile(name) {
 
 test('removes the extracted package when the package has problems', () => {
   const work = mkdtempSync(join(tmpdir(), 'verify-'));
+  temporaryDirectories.push(work);
   const vsix = join(work, 'helper.vsix');
   writeFileSync(vsix, zipWithEmptyFile('extension/package.json'));
   const temporary = join(work, 'tmp');
