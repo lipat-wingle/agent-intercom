@@ -29,7 +29,8 @@ const configureArgs = ffmpegConfigureArgs(versions, target);
 rmSync(join(HELPER_ROOT, 'FALLBACK_BUILD'), { force: true });
 // The build scripts copy into bin/ and this script into models/ without emptying them, and the
 // package ships all of both, so remove the output of an earlier build here, before anything writes.
-for (const name of ['bin', 'models']) {
+// The notices name the target too, so remove them as well and let generate-notices.mjs write them.
+for (const name of ['bin', 'models', 'ThirdPartyNotices.md']) {
   rmSync(join(HELPER_ROOT, name), { recursive: true, force: true });
 }
 
