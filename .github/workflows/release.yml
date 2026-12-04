@@ -25,6 +25,9 @@ jobs:
   helper:
     name: helper (${{ matrix.target }})
     runs-on: ${{ matrix.runner }}
+    # macOS arm64 runners are often too scarce to pick a job up. A pull request does not fail on that;
+    # a tag still needs every target before it publishes.
+    continue-on-error: ${{ github.event_name == 'pull_request' && matrix.target == 'darwin-arm64' }}
     strategy:
       fail-fast: false
       matrix:
