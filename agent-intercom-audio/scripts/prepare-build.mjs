@@ -37,7 +37,15 @@ const buildDir = join(HELPER_ROOT, '.build');
 const downloads = join(buildDir, 'downloads');
 const sources = join(buildDir, 'src');
 const licenses = join(buildDir, 'licenses');
-rmSync(sources, { recursive: true, force: true });
+// The extracted sources keep their archives' timestamps, which can be older than the objects of an
+// earlier build, so remove the build directories too or make and CMake would keep the old objects.
+for (const directory of [
+  sources,
+  join(buildDir, 'ffmpeg-build'),
+  join(buildDir, 'whisper-build'),
+]) {
+  rmSync(directory, { recursive: true, force: true });
+}
 mkdirSync(sources, { recursive: true });
 mkdirSync(licenses, { recursive: true });
 
