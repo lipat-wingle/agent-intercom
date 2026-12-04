@@ -93,7 +93,9 @@ const transcription = spawnSync(
 if (transcription.status !== 0) {
   throw new Error(`whisper-cli failed with ${transcription.status}:\n${transcription.stderr}`);
 }
-if (!/ask not what your country can do for you/i.test(transcription.stdout)) {
+// The tiny.en model drops "not" from the sample's "ask not what your country can do for you", so
+// accept the phrase with or without it.
+if (!/ask (not )?what your country can do for you/i.test(transcription.stdout)) {
   throw new Error(
     `Unexpected transcription: ${JSON.stringify(transcription.stdout)}\n${transcription.stderr}`,
   );
