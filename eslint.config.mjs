@@ -4,13 +4,42 @@ import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['**/out/**', '**/node_modules/**', '.vscode-test/**'] },
+  {
+    ignores: [
+      '**/out/**',
+      '**/node_modules/**',
+      '.vscode-test/**',
+      '**/.build/**',
+      'agent-intercom-audio/bin/**',
+    ],
+  },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   prettier,
   {
+    // Node.js scripts of the helper build.
+    files: ['agent-intercom-audio/scripts/**/*.{mjs,cjs}'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        fetch: 'readonly',
+        Buffer: 'readonly',
+        URL: 'readonly',
+        suite: 'readonly',
+        test: 'readonly',
+        require: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
+  },
+  {
+    // The extension host loads this test as CommonJS.
+    files: ['agent-intercom-audio/scripts/**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 );

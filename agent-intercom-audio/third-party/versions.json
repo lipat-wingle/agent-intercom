@@ -1,0 +1,88 @@
+{
+  "ffmpeg": {
+    "version": "9.1",
+    "url": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+    "sha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+    "archiveDirectory": "ffmpeg-9.1",
+    "license": "LGPL-2.1-or-later",
+    "licenseFile": "COPYING.LGPLv2.1",
+    "configure": {
+      "common": [
+        "--disable-everything",
+        "--disable-autodetect",
+        "--disable-asm",
+        "--disable-doc",
+        "--disable-debug",
+        "--disable-network",
+        "--disable-ffplay",
+        "--disable-ffprobe",
+        "--enable-ffmpeg",
+        "--enable-static",
+        "--disable-shared",
+        "--enable-protocol=file,pipe",
+        "--enable-demuxer=pcm_s16le",
+        "--enable-decoder=pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be",
+        "--enable-encoder=pcm_s16le",
+        "--enable-muxer=wav",
+        "--enable-filter=abuffer,abuffersink,aformat,anull,aresample,volume"
+      ],
+      "win32": [
+        "--target-os=mingw32",
+        "--arch=x86_64",
+        "--enable-indev=dshow",
+        "--extra-ldflags=-static"
+      ],
+      "darwin": [
+        "--enable-avfoundation",
+        "--enable-indev=avfoundation",
+        "--extra-cflags=-mmacosx-version-min=11.0",
+        "--extra-ldflags=-mmacosx-version-min=11.0"
+      ],
+      "linux": ["--enable-libpulse", "--enable-indev=pulse"]
+    },
+    "licenseSha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+  },
+  "whisperCpp": {
+    "version": "v1.9.6",
+    "commit": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "url": "https://github.com/ggml-org/whisper.cpp/archive/96ec4d9823e9d0211944172da35f9f29134af990.tar.gz",
+    "sha256": "4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7",
+    "archiveDirectory": "whisper.cpp-96ec4d9823e9d0211944172da35f9f29134af990",
+    "repository": "https://github.com/ggml-org/whisper.cpp",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "licenseSha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+  },
+  "winpthreads": {
+    "name": "mingw-w64 winpthreads",
+    "repository": "https://github.com/mingw-w64/mingw-w64",
+    "license": "MIT and BSD-3-Clause",
+    "licenseUrl": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/38da246f8b5ba7bf4a8c7f01fca63febd2de53a1/mingw-w64-libraries/winpthreads/COPYING",
+    "licenseSha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177"
+  },
+  "vadModel": {
+    "name": "Silero VAD v5.1.2 (ggml)",
+    "file": "ggml-silero-v5.1.2.bin",
+    "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v5.1.2.bin",
+    "sha256": "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf",
+    "repository": "https://github.com/snakers4/silero-vad",
+    "license": "MIT",
+    "licenseUrl": "https://raw.githubusercontent.com/snakers4/silero-vad/6478567951ae5c9979ad7b234185b5515f4be7a1/LICENSE",
+    "licenseSha256": "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b"
+  },
+  "whisperModel": {
+    "name": "OpenAI Whisper small (ggml)",
+    "file": "ggml-small.bin",
+    "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin",
+    "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+    "repository": "https://github.com/openai/whisper",
+    "license": "MIT",
+    "licenseUrl": "https://raw.githubusercontent.com/openai/whisper/31243bad24cc746f07d4c8bfdd2d974872cb1803/LICENSE",
+    "licenseSha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+  },
+  "smokeTestModel": {
+    "file": "ggml-tiny.en.bin",
+    "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny.en.bin",
+    "sha256": "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f"
+  }
+}

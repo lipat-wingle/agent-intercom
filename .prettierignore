@@ -3,3 +3,7 @@ node_modules
 .vscode-test
 package-lock.json
 .agents
+.build
+agent-intercom-audio/bin
+agent-intercom-audio/models
+agent-intercom-audio/ThirdPartyNotices.md

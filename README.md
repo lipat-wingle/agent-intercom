@@ -4,7 +4,13 @@
 
 The dev container starts a [VOICEVOX engine](https://github.com/VOICEVOX/voicevox_engine) next to the workspace. It answers at `http://localhost:50021` from inside the container, for example `curl http://localhost:50021/version`. The first build downloads an image of about 2 GB.
 
-This repository holds two extensions: `agent-intercom` at the root and its helper `agent-intercom-audio` in [agent-intercom-audio/](agent-intercom-audio/). `npm run compile`, `npm run typecheck`, `npm test`, and `npm run package` cover both, and the debug launch and the extension tests load both from the repository.
+This repository holds two extensions: `agent-intercom` at the root and its helper `agent-intercom-audio` in [agent-intercom-audio/](agent-intercom-audio/). `npm run compile`, `npm run typecheck`, `npm test`, and `npm run package` cover both (`npm run package` packages the helper without a target, so run `node agent-intercom-audio/scripts/prepare-fallback.mjs` first), and the debug launch and the extension tests load both from the repository.
+
+## Releasing
+
+[.github/workflows/release.yml](.github/workflows/release.yml) builds and checks both extensions on every pull request that changes the helper. It builds FFmpeg (LGPL, only the capture inputs, the `volume` filter, resampling, and PCM output) and whisper.cpp (every CPU backend variant) for each of `win32-x64`, `darwin-x64`, `darwin-arm64`, `linux-x64`, and `linux-arm64`, with the Linux binaries built against glibc 2.28, the oldest that VS Code supports. A pull request leaves out `darwin-arm64`, because macOS arm64 runners are often too scarce to pick its job up, so that target is first built when a tag is pushed. A package without a target reports through the protocol version command that voice is not supported. The versions, checksums, and FFmpeg's configure options are in [agent-intercom-audio/third-party/versions.json](agent-intercom-audio/third-party/versions.json).
+
+Pushing a tag `v<version>`, where `<version>` is the `version` of both `package.json` files, publishes both extensions to the Visual Studio Marketplace and creates a GitHub Release with the packages and the FFmpeg source tarball. The publish job needs the repository secret `VSCE_PAT`, a Marketplace token for the publisher in `package.json`.
 
 ## Supported environments
 
