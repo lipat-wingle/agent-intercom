@@ -43,6 +43,7 @@
     "vscode:prepublish": "npm run clean && npm run compile",
     "test": "node --test \"out/test/**/*.test.js\" \"scripts/*.test.mjs\"",
     "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
-    "package": "node scripts/require-fallback-marker.mjs && vsce package --no-dependencies"
+    "package": "node scripts/require-fallback-marker.mjs && vsce package --no-dependencies",
+    "postpackage": "node -e \"require('fs').rmSync('FALLBACK_BUILD', { force: true })\""
   }
 }
