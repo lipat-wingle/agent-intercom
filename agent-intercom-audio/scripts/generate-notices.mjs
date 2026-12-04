@@ -1,8 +1,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
-import { HELPER_ROOT, ffmpegConfigureArgs, loadVersions, osOfTarget } from './third-party.mjs';
+import {
+  HELPER_ROOT,
+  ffmpegConfigureArgs,
+  loadVersions,
+  osOfTarget,
+  isMainScript,
+} from './third-party.mjs';
 
 // Renders ThirdPartyNotices.md: each bundled component's version, FFmpeg's configure options,
 // source URLs, and license texts (design decision 12).
@@ -64,7 +69,7 @@ export function renderNotices({ versions, target, licenses }) {
   return `${sections.join('\n\n')}\n`;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainScript(import.meta.url)) {
   const target = process.argv[2];
   if (target === undefined) {
     throw new Error('Usage: node scripts/generate-notices.mjs <target>');

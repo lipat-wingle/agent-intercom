@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { loadVersions, osOfTarget, tarCommand } from './third-party.mjs';
+import { loadVersions, osOfTarget, tarCommand, isMainScript } from './third-party.mjs';
 
 // Checks the contents of a packaged helper and, for a target, starts its programs from the
 // extracted package. The extension code is the same in every package, so the rest is not checked.
@@ -65,7 +65,7 @@ function extract(vsix, directory) {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainScript(import.meta.url)) {
   const [vsixArgument, kind] = process.argv.slice(2);
   if (vsixArgument === undefined || kind === undefined) {
     throw new Error('Usage: node scripts/verify-package.mjs <file.vsix> <target|fallback>');

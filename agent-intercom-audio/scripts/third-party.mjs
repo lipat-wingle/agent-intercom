@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -39,4 +39,11 @@ export function tarCommand() {
   return process.platform === 'win32'
     ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')
     : 'tar';
+}
+
+// Whether the module at `moduleUrl` is the script node started. Node resolves the main module's URL
+// through symbolic links but not `process.argv[1]`, so compare real paths.
+export function isMainScript(moduleUrl) {
+  const started = process.argv[1];
+  return started !== undefined && realpathSync(started) === realpathSync(fileURLToPath(moduleUrl));
 }

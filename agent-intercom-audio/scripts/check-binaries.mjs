@@ -2,8 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
-import { osOfTarget } from './third-party.mjs';
+import { osOfTarget, isMainScript } from './third-party.mjs';
 
 // Fails when a bundled binary needs a library that the host may lack, or, on Linux, a glibc or
 // libstdc++ symbol newer than the oldest VS Code supports (https://code.visualstudio.com/docs/supporting/requirements).
@@ -178,7 +177,7 @@ const isBinary = (os, name) =>
     ? /\.(exe|dll)$/i.test(name)
     : name.startsWith('ffmpeg') || name.startsWith('whisper-cli') || /\.(so|dylib)$/.test(name);
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainScript(import.meta.url)) {
   const [directory, target] = process.argv.slice(2);
   if (directory === undefined || target === undefined) {
     throw new Error('Usage: node scripts/check-binaries.mjs <bin directory> <target>');

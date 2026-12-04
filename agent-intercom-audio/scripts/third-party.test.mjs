@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
 import { test } from 'node:test';
-import { ffmpegConfigureArgs, loadVersions } from './third-party.mjs';
+import { HELPER_ROOT, ffmpegConfigureArgs, loadVersions } from './third-party.mjs';
 
 function urlsOf(value) {
   if (typeof value === 'string') return /^https:\/\//.test(value) ? [value] : [];
@@ -38,5 +43,19 @@ test('enables a decoder for every PCM format that a capture input can deliver', 
     'pcm_f32be',
   ]) {
     assert.ok(decoders.includes(decoder), `${decoder} is not enabled`);
+  }
+});
+
+// Each command-line script runs its main block only when it is the script node started. A checkout
+// reached through a symbolic link must still run it, or the script exits 0 without checking anything.
+test('runs each script when it is started through a symbolic link', () => {
+  const link = join(mkdtempSync(join(tmpdir(), 'helper-link-')), 'helper');
+  symlinkSync(HELPER_ROOT, link, 'junction');
+  for (const script of ['verify-package.mjs', 'check-binaries.mjs', 'generate-notices.mjs']) {
+    const result = spawnSync(process.execPath, [join(link, 'scripts', script)], {
+      encoding: 'utf8',
+    });
+    assert.notEqual(result.status, 0, `${script} exited 0 without arguments`);
+    assert.match(result.stderr, /Usage:/, script);
   }
 });
