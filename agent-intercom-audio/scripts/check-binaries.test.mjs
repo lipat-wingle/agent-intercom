@@ -1,4 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import {
   findProblems,
@@ -88,4 +94,17 @@ test('rejects Windows binaries that need a runtime the package does not carry', 
   assert.equal(problems.length, 2);
   assert.match(problems.join('\n'), /libwinpthread-1\.dll/);
   assert.match(problems.join('\n'), /VCRUNTIME140\.dll/);
+});
+
+test('fails when the directory holds no binary to check', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'check-binaries-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  writeFileSync(join(directory, 'README.txt'), '');
+  const result = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL('./check-binaries.mjs', import.meta.url)), directory, 'linux-x64'],
+    { encoding: 'utf8' },
+  );
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /No binary to check/);
 });

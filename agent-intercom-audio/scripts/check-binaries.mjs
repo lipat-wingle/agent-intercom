@@ -185,8 +185,13 @@ if (isMainScript(import.meta.url)) {
   const os = osOfTarget(target);
   const files = readdirSync(directory);
   const bundled = new Set(files.map((name) => name.toLowerCase()));
+  const binaries = files.filter((file) => isBinary(os, file));
+  if (binaries.length === 0) {
+    console.error(`No binary to check in ${directory}`);
+    process.exit(1);
+  }
   let failed = false;
-  for (const name of files.filter((file) => isBinary(os, file))) {
+  for (const name of binaries) {
     const problems = findProblems(os, inspect(os, join(directory, name)), bundled);
     for (const problem of problems) {
       console.error(`${name}: ${problem}`);
@@ -196,5 +201,5 @@ if (isMainScript(import.meta.url)) {
   if (failed) {
     process.exit(1);
   }
-  console.log(`Checked ${files.length} files in ${directory}`);
+  console.log(`Checked ${binaries.length} binaries in ${directory}`);
 }
