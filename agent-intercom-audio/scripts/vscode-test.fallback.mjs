@@ -5,9 +5,7 @@ import { defineConfig } from '@vscode/test-cli';
 
 // Loads the extracted package without a target (HELPER_DIR, the `extension` directory of the
 // extracted VSIX) in an extension host and runs scripts/fallback-host.test.cjs there.
-const { engines } = JSON.parse(
-  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
-);
+const { engines } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 // Test against the minimum version allowed by engines.vscode, as .vscode-test.mjs does.
 const minimumVersion = /^\^(\d+\.\d+\.\d+)$/.exec(engines.vscode)?.[1];
 if (!minimumVersion) {
