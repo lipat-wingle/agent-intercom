@@ -44,8 +44,9 @@ if (!/\bvolume\b/.test(filters)) {
   throw new Error(`FFmpeg lacks the volume filter:\n${filters}`);
 }
 
-// The sample is a 16 kHz mono 16-bit WAV with a 44-byte header.
-const pcm = readFileSync(sample).subarray(44);
+// The sample is a 16 kHz mono 16-bit WAV. Its header holds a LIST chunk before the data, so take the
+// samples from the `data` chunk instead of a fixed offset.
+const pcm = dataChunkOf(readFileSync(sample));
 const wav = execFileSync(
   ffmpeg,
   [
@@ -98,3 +99,15 @@ if (!/ask not what your country can do for you/i.test(transcription.stdout)) {
   );
 }
 console.log(`Transcribed: ${transcription.stdout.trim()}`);
+
+// Returns the contents of a RIFF WAV file's `data` chunk.
+function dataChunkOf(wav) {
+  let offset = 12;
+  while (offset + 8 <= wav.length) {
+    const id = wav.toString('latin1', offset, offset + 4);
+    const size = wav.readUInt32LE(offset + 4);
+    if (id === 'data') return wav.subarray(offset + 8, offset + 8 + size);
+    offset += 8 + size + (size % 2);
+  }
+  throw new Error('The sample WAV has no data chunk');
+}
