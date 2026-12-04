@@ -3,7 +3,13 @@ import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSyn
 import { join } from 'node:path';
 import process from 'node:process';
 import { downloadVerified, sha256Of } from './download.mjs';
-import { HELPER_ROOT, ffmpegConfigureArgs, loadVersions, tarCommand } from './third-party.mjs';
+import {
+  HELPER_ROOT,
+  ffmpegConfigureArgs,
+  loadVersions,
+  osOfTarget,
+  tarCommand,
+} from './third-party.mjs';
 
 // Downloads the pinned sources, licenses, and models for one target into `.build/` and bundles the
 // voice activity detection model into `models/`. The build scripts only read what this writes, so
@@ -55,6 +61,16 @@ await Promise.all([
     versions.whisperModel.licenseSha256,
     join(licenses, 'openai-whisper.txt'),
   ),
+  // MSYS2's toolchain links winpthreads statically into FFmpeg on Windows.
+  ...(osOfTarget(target) === 'win32'
+    ? [
+        downloadVerified(
+          versions.winpthreads.licenseUrl,
+          versions.winpthreads.licenseSha256,
+          join(licenses, 'winpthreads.txt'),
+        ),
+      ]
+    : []),
   downloadVerified(
     versions.smokeTestModel.url,
     versions.smokeTestModel.sha256,

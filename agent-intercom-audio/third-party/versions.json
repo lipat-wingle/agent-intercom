@@ -53,6 +53,13 @@
     "licenseFile": "LICENSE",
     "licenseSha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
   },
+  "winpthreads": {
+    "name": "mingw-w64 winpthreads",
+    "repository": "https://github.com/mingw-w64/mingw-w64",
+    "license": "MIT and BSD-3-Clause",
+    "licenseUrl": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/38da246f8b5ba7bf4a8c7f01fca63febd2de53a1/mingw-w64-libraries/winpthreads/COPYING",
+    "licenseSha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177"
+  },
   "vadModel": {
     "name": "Silero VAD v5.1.2 (ggml)",
     "file": "ggml-silero-v5.1.2.bin",

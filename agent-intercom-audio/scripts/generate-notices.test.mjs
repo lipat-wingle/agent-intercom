@@ -8,6 +8,7 @@ const licenses = {
   whisperCpp: 'WHISPER CPP LICENSE TEXT',
   sileroVad: 'SILERO LICENSE TEXT',
   openaiWhisper: 'OPENAI LICENSE TEXT',
+  winpthreads: 'WINPTHREADS LICENSE TEXT',
 };
 
 test('states each component, its version, its source, and its license text', () => {
@@ -19,7 +20,10 @@ test('states each component, its version, its source, and its license text', () 
     versions.whisperCpp.commit,
     versions.vadModel.file,
     versions.whisperModel.file,
-    ...Object.values(licenses),
+    licenses.ffmpeg,
+    licenses.whisperCpp,
+    licenses.sileroVad,
+    licenses.openaiWhisper,
   ]) {
     assert.ok(notices.includes(expected), `missing ${expected}`);
   }
@@ -47,6 +51,16 @@ test("names the bundled programs with the target's executable suffix", () => {
   const linux = renderNotices({ versions, target: 'linux-x64', licenses });
   assert.match(linux, /`bin\/ffmpeg`/);
   assert.match(linux, /`bin\/whisper-cli`/);
+});
+
+test("states the license of mingw-w64's winpthreads, which FFmpeg links statically, on Windows only", () => {
+  const versions = loadVersions();
+  const windows = renderNotices({ versions, target: 'win32-x64', licenses });
+  assert.match(windows, /winpthreads/);
+  assert.ok(windows.includes(licenses.winpthreads));
+  assert.ok(windows.includes(versions.winpthreads.licenseUrl));
+  const linux = renderNotices({ versions, target: 'linux-x64', licenses });
+  assert.doesNotMatch(linux, /winpthreads/);
 });
 
 test('builds FFmpeg as LGPL', () => {

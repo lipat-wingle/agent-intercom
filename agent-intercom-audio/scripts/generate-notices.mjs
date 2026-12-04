@@ -27,6 +27,17 @@ export function renderNotices({ versions, target, licenses }) {
         : []),
     ].join('\n'),
     fence(licenses.ffmpeg),
+    ...(os === 'win32'
+      ? [
+          `## ${versions.winpthreads.name}`,
+          [
+            `- License: ${versions.winpthreads.license}`,
+            `- The toolchain links it statically into \`bin/ffmpeg.exe\`.`,
+            `- Source: ${versions.winpthreads.repository} (license text from ${versions.winpthreads.licenseUrl})`,
+          ].join('\n'),
+          fence(licenses.winpthreads),
+        ]
+      : []),
     `## whisper.cpp ${whisperCpp.version}`,
     [
       `- License: ${whisperCpp.license}`,
@@ -67,6 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       whisperCpp: read('whisper.cpp.txt'),
       sileroVad: read('silero-vad.txt'),
       openaiWhisper: read('openai-whisper.txt'),
+      ...(osOfTarget(target) === 'win32' ? { winpthreads: read('winpthreads.txt') } : {}),
     },
   });
   writeFileSync(join(HELPER_ROOT, 'ThirdPartyNotices.md'), notices);
