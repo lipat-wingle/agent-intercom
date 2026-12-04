@@ -12,6 +12,8 @@ while IFS= read -r line; do
   args+=("$line")
 done <"$build/ffmpeg-configure-args"
 
+# The copy below takes every `ffmpeg*` in the prefix, so remove what an earlier build installed.
+rm -rf "$build/ffmpeg-install"
 cd "$build/ffmpeg-build"
 "$build/src/ffmpeg/configure" --prefix="$build/ffmpeg-install" "${args[@]}"
 make -j"$(getconf _NPROCESSORS_ONLN)"
