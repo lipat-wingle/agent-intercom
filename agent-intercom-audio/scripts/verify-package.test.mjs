@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { findPackageProblems } from './verify-package.mjs';
 
@@ -76,4 +79,44 @@ test('looks for the voice activity detection model that versions.json names', ()
     findPackageProblems(createPackage(linuxFiles), 'linux-x64', versions).join('\n'),
     /voice activity detection/,
   );
+});
+
+// A zip archive that holds one empty file, so that its CRC-32 and sizes are all zero.
+function zipWithEmptyFile(name) {
+  const path = Buffer.from(name);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt16LE(path.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt16LE(path.length, 28);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(1, 8);
+  end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(central.length + path.length, 12);
+  end.writeUInt32LE(local.length + path.length, 16);
+  return Buffer.concat([local, path, central, path, end]);
+}
+
+test('removes the extracted package when the package has problems', () => {
+  const work = mkdtempSync(join(tmpdir(), 'verify-'));
+  const vsix = join(work, 'helper.vsix');
+  writeFileSync(vsix, zipWithEmptyFile('extension/package.json'));
+  const temporary = join(work, 'tmp');
+  mkdirSync(temporary);
+  const result = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL('./verify-package.mjs', import.meta.url)), vsix, 'linux-x64'],
+    {
+      encoding: 'utf8',
+      env: { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary },
+    },
+  );
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /ThirdPartyNotices\.md is missing/);
+  assert.deepEqual(readdirSync(temporary), []);
 });

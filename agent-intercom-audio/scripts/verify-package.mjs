@@ -75,20 +75,22 @@ if (isMainScript(import.meta.url)) {
     extract(resolve(vsixArgument), directory);
     const extension = join(directory, 'extension');
     const problems = findPackageProblems(extension, kind);
+    // Set the exit code instead of calling process.exit(), which would skip the cleanup in `finally`.
     if (problems.length > 0) {
       for (const problem of problems) console.error(problem);
-      process.exit(1);
+      process.exitCode = 1;
+    } else {
+      if (kind !== 'fallback') {
+        execFileSync(
+          process.execPath,
+          [join(fileURLToPath(new URL('.', import.meta.url)), 'smoke-test.mjs'), extension],
+          {
+            stdio: 'inherit',
+          },
+        );
+      }
+      console.log(`${vsixArgument} is a valid ${kind} package`);
     }
-    if (kind !== 'fallback') {
-      execFileSync(
-        process.execPath,
-        [join(fileURLToPath(new URL('.', import.meta.url)), 'smoke-test.mjs'), extension],
-        {
-          stdio: 'inherit',
-        },
-      );
-    }
-    console.log(`${vsixArgument} is a valid ${kind} package`);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
