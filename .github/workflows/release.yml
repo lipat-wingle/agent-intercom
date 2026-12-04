@@ -1,7 +1,8 @@
 name: Release
 
-# A pull request builds and checks both extensions. Pushing a tag `v<version>` also publishes them
-# to the Visual Studio Marketplace and creates a GitHub Release.
+# A pull request that changes the helper, this workflow, or the npm manifests builds and checks both
+# extensions. Pushing a tag `v<version>` also publishes them to the Visual Studio Marketplace and
+# creates a GitHub Release.
 on:
   pull_request:
     paths:
