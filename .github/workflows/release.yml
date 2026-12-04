@@ -161,8 +161,7 @@ jobs:
     if: github.ref_type == 'tag'
     needs: [helper, helper-fallback, extension]
     runs-on: ubuntu-24.04
-    env:
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+    # VSCE_PAT goes only to the steps that need it, not to `npm ci`, which runs dependencies' scripts.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -171,6 +170,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Check the tag and the secret
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           for package in package.json agent-intercom-audio/package.json; do
             version=$(node -p "require('./$package').version")
@@ -189,7 +190,11 @@ jobs:
           merge-multiple: true
       # --skip-duplicate lets a re-run of a partly failed job skip the versions already published.
       - run: npx vsce publish --skip-duplicate --packagePath artifacts/helper-*.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
       - run: npx vsce publish --skip-duplicate --packagePath artifacts/agent-intercom.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
 
   release:
     needs: publish
