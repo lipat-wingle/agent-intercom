@@ -50,14 +50,18 @@ test('reports each missing part of a package for a target', () => {
   }
 });
 
-test('reports a program that lost its executable bit', () => {
-  const directory = createPackage(linuxFiles);
-  chmodSync(join(directory, 'bin/ffmpeg'), 0o644);
-  assert.match(
-    findPackageProblems(directory, 'linux-x64').join('\n'),
-    /bin\/ffmpeg is not executable/,
-  );
-});
+test(
+  'reports a program that lost its executable bit',
+  { skip: process.platform === 'win32' && 'Windows does not store executable bits' },
+  () => {
+    const directory = createPackage(linuxFiles);
+    chmodSync(join(directory, 'bin/ffmpeg'), 0o644);
+    assert.match(
+      findPackageProblems(directory, 'linux-x64').join('\n'),
+      /bin\/ffmpeg is not executable/,
+    );
+  },
+);
 
 test('accepts the build without a target and rejects binaries in it', () => {
   assert.deepEqual(findPackageProblems(createPackage(['FALLBACK_BUILD']), 'fallback'), []);
@@ -119,4 +123,13 @@ test('removes the extracted package when the package has problems', () => {
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /ThirdPartyNotices\.md is missing/);
   assert.deepEqual(readdirSync(temporary), []);
+});
+
+test('does not require executable bits on a Windows host, which cannot store them', (t) => {
+  const directory = createPackage(linuxFiles);
+  for (const name of ['bin/ffmpeg', 'bin/whisper-cli']) chmodSync(join(directory, name), 0o644);
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+  t.after(() => Object.defineProperty(process, 'platform', platform));
+  assert.deepEqual(findPackageProblems(directory, 'linux-x64'), []);
 });

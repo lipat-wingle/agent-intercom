@@ -45,7 +45,8 @@ export function findPackageProblems(extension, kind, versions = loadVersions()) 
   for (const [description, isPresent] of requiredBinaries(os)) {
     if (!isPresent(names)) problems.push(`bin/ lacks ${description}`);
   }
-  if (os !== 'win32') {
+  // A Windows host cannot store executable bits, so it checks them for no package.
+  if (os !== 'win32' && process.platform !== 'win32') {
     for (const name of ['ffmpeg', 'whisper-cli']) {
       if (has(join('bin', name)) && (statSync(join(extension, 'bin', name)).mode & 0o111) === 0) {
         problems.push(`bin/${name} is not executable in the package`);
