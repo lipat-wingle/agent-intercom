@@ -208,4 +208,10 @@ jobs:
           merge-multiple: true
       # FFmpeg's license requires its source to be available with the binaries.
       - run: node agent-intercom-audio/scripts/download-ffmpeg-source.mjs artifacts
-      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes artifacts/*
+      # A re-run after the release was created uploads the assets to it instead of failing.
+      - run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber artifacts/*
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes artifacts/*
+          fi
