@@ -71,6 +71,15 @@ test('rejects macOS binaries that need Homebrew or a newer macOS', () => {
   assert.match(problems.join('\n'), /macOS 14\.0/);
 });
 
+test('rejects a macOS binary whose minimum macOS version cannot be read', () => {
+  const report = { dependencies: ['/usr/lib/libSystem.B.dylib'], minimumVersion: undefined };
+  assert.match(
+    findProblems('darwin', report, new Set()).join('\n'),
+    /minimum macOS version cannot be read/,
+  );
+  assert.deepEqual(findProblems('darwin', { ...report, minimumVersion: '11.0' }, new Set()), []);
+});
+
 test('rejects Windows binaries that need a runtime the package does not carry', () => {
   const dlls = parseWindowsDlls(
     '\tDLL Name: KERNEL32.dll\n\tDLL Name: api-ms-win-crt-heap-l1-1-0.dll\n\tDLL Name: libwinpthread-1.dll\n\tDLL Name: ggml-base.dll\n\tDLL Name: VCRUNTIME140.dll\n',

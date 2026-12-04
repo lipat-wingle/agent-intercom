@@ -131,10 +131,10 @@ export function findProblems(os, report, bundled) {
         problems.push(`needs ${path}, which is neither a system library nor in the package`);
       }
     }
-    if (
-      report.minimumVersion !== undefined &&
-      compareVersions(report.minimumVersion, MAX_MACOS) > 0
-    ) {
+    // `minos` comes from LC_BUILD_VERSION. Without it the check cannot pass a binary.
+    if (report.minimumVersion === undefined) {
+      problems.push('its minimum macOS version cannot be read (no LC_BUILD_VERSION minos)');
+    } else if (compareVersions(report.minimumVersion, MAX_MACOS) > 0) {
       problems.push(`requires macOS ${report.minimumVersion}, newer than ${MAX_MACOS}`);
     }
   } else {
