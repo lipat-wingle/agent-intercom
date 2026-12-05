@@ -1,0 +1,66 @@
+import * as assert from 'assert';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as vscode from 'vscode';
+
+// Runs in the `ja` configuration of .vscode-test.mjs, whose display language is Japanese.
+
+type LocalizedText = string | { value: string };
+
+function text(value: LocalizedText): string {
+  return typeof value === 'string' ? value : value.value;
+}
+
+function fixture(): vscode.Extension<{ translated: string; untranslated: string }> {
+  const extension = vscode.extensions.getExtension<{ translated: string; untranslated: string }>(
+    'lipatworks.agent-intercom-l10n-fixture',
+  );
+  assert.ok(extension, 'fixture extension not found');
+  return extension;
+}
+
+suite('Localization (ja)', () => {
+  test('runs with Japanese as the display language', () => {
+    assert.strictEqual(vscode.env.language, 'ja');
+  });
+
+  test('translates the manifest of agent-intercom', () => {
+    const extension = vscode.extensions.getExtension('lipatworks.agent-intercom');
+    assert.ok(extension, 'extension not found');
+    const ja = JSON.parse(
+      readFileSync(join(extension.extensionPath, 'package.nls.ja.json'), 'utf8'),
+    ) as Record<string, string>;
+    assert.strictEqual(extension.packageJSON.description, ja['description']);
+  });
+
+  test('translates command titles and falls back to English for a missing key', () => {
+    const commands = fixture().packageJSON.contributes.commands as {
+      command: string;
+      title: LocalizedText;
+    }[];
+    const titles = new Map(commands.map((c) => [c.command, text(c.title)]));
+    assert.strictEqual(titles.get('agentIntercomL10nFixture.translated'), '翻訳済みのコマンド');
+    assert.strictEqual(titles.get('agentIntercomL10nFixture.untranslated'), 'Untranslated command');
+  });
+
+  test('translates setting descriptions and falls back to English for a missing key', () => {
+    const properties = fixture().packageJSON.contributes.configuration.properties as Record<
+      string,
+      { description: LocalizedText }
+    >;
+    assert.strictEqual(
+      text(properties['agentIntercomL10nFixture.translated']!.description),
+      '翻訳済みの設定',
+    );
+    assert.strictEqual(
+      text(properties['agentIntercomL10nFixture.untranslated']!.description),
+      'Untranslated setting',
+    );
+  });
+
+  test('translates runtime strings and falls back to English for a missing key', async () => {
+    const strings = await fixture().activate();
+    assert.strictEqual(strings.translated, '翻訳済みのメッセージ');
+    assert.strictEqual(strings.untranslated, 'Untranslated message x');
+  });
+});

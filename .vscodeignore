@@ -4,3 +4,5 @@
 !README.md
 !out/*.js
 !out/!(test)/**/*.js
+!package.nls*.json
+!l10n/**

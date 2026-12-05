@@ -1,0 +1,39 @@
+{
+  "name": "agent-intercom-l10n-fixture",
+  "displayName": "Agent Intercom localization test fixture",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "lipatworks",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentIntercomL10nFixture.translated",
+        "title": "%command.translated%"
+      },
+      {
+        "command": "agentIntercomL10nFixture.untranslated",
+        "title": "%command.untranslated%"
+      }
+    ],
+    "configuration": {
+      "title": "Agent Intercom localization test fixture",
+      "properties": {
+        "agentIntercomL10nFixture.translated": {
+          "type": "boolean",
+          "default": false,
+          "description": "%setting.translated%"
+        },
+        "agentIntercomL10nFixture.untranslated": {
+          "type": "boolean",
+          "default": false,
+          "description": "%setting.untranslated%"
+        }
+      }
+    }
+  }
+}
