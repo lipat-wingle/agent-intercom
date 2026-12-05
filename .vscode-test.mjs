@@ -12,15 +12,21 @@ if (!minimumVersion) {
 
 // A run from a VS Code terminal inherits that VS Code's variables, which send the extension install
 // to it and override the display language of the instance under test.
-for (const name of Object.keys(process.env)) {
-  if (name.startsWith('VSCODE_')) {
-    delete process.env[name];
-  }
+for (const name of [
+  'VSCODE_IPC_HOOK_CLI',
+  'VSCODE_NLS_CONFIG',
+  'VSCODE_L10N_BUNDLE_LOCATION',
+  'VSCODE_ESM_ENTRYPOINT',
+]) {
+  delete process.env[name];
 }
 // The VS Code CLI otherwise waits for an answer when it runs under WSL.
 process.env.DONT_PROMPT_WSL_INSTALL = '1';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
+
+// Read by the CI cache key.
+export const version = minimumVersion;
 
 const common = {
   // Load the helper from the repository. The dependency is not on the Marketplace yet.
@@ -29,7 +35,7 @@ const common = {
   // VS Code shows a display language only when its language pack is installed. A language pack is
   // used from the second start of VS Code after its install, so the `en` run installs it for `ja`.
   installExtensions: ['MS-CEINTL.vscode-language-pack-ja'],
-  version: minimumVersion,
+  version,
   mocha: { ui: 'tdd', timeout: 20000 },
 };
 
