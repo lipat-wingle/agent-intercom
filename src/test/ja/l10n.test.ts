@@ -21,7 +21,12 @@ function fixture(): vscode.Extension<{ translated: string; untranslated: string 
 
 suite('Localization (ja)', () => {
   test('runs with Japanese as the display language', () => {
-    assert.strictEqual(vscode.env.language, 'ja');
+    assert.strictEqual(
+      vscode.env.language,
+      'ja',
+      'VS Code uses a language pack from its second start after the install. Run the `en` ' +
+        'configuration first, or run this configuration again.',
+    );
   });
 
   test('translates the manifest of agent-intercom', () => {
