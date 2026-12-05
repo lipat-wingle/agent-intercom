@@ -43,7 +43,8 @@ export default defineConfig([
   {
     ...common,
     label: 'en',
-    files: 'out/test/*.test.js',
+    // Every test outside `ja/`, which needs the Japanese display language.
+    files: ['out/test/*.test.js', 'out/test/!(ja)/**/*.test.js'],
     launchArgs: ['--locale=en'],
   },
   {
