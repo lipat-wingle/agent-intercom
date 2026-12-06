@@ -38,6 +38,15 @@ export default defineConfig(
     },
   },
   {
+    // Extensions that only the extension tests load, written as CommonJS.
+    files: ['test-fixtures/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { require: 'readonly', exports: 'writable' },
+    },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     // The extension host loads this test as CommonJS.
     files: ['agent-intercom-audio/scripts/**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },

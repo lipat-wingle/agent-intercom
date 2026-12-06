@@ -75,7 +75,7 @@ Reverting:
 - [ ] 2.2c (P14) Extend the typed config reader with validation for the STT settings and the conversation language
 - [ ] 2.2d (P16) Extend the typed config reader with the start prompt setting
 - [ ] 2.2e (P20) Extend the typed config reader with the automatic selection sharing setting
-- [ ] 2.3 Add `vscode.l10n` bundles and `package.nls.json`/`package.nls.ja.json` for English and Japanese with English fallback and verify a test shows the fallback for a missing key and that command titles and setting descriptions are translated
+- [x] 2.3 Add `vscode.l10n` bundles and `package.nls.json`/`package.nls.ja.json` for English and Japanese with English fallback and verify a test shows the fallback for a missing key and that command titles and setting descriptions are translated
 
 ## 3. AHP connection
 
