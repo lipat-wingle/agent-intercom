@@ -1,0 +1,5 @@
+{
+  "displayName": "Agent Intercom Audio",
+  "description": "Agent Intercom のためのマイク入力と音声認識のヘルパー",
+  "command.getProtocolVersion": "Agent Intercom Audio: プロトコルのバージョンを取得"
+}

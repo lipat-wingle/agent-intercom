@@ -11,6 +11,12 @@ function text(value: LocalizedText): string {
   return typeof value === 'string' ? value : value.value;
 }
 
+function nls(extension: vscode.Extension<unknown>): Record<string, string> {
+  return JSON.parse(
+    readFileSync(join(extension.extensionPath, 'package.nls.ja.json'), 'utf8'),
+  ) as Record<string, string>;
+}
+
 function fixture(): vscode.Extension<{ translated: string; untranslated: string }> {
   const extension = vscode.extensions.getExtension<{ translated: string; untranslated: string }>(
     'lipatworks.agent-intercom-l10n-fixture',
@@ -32,10 +38,19 @@ suite('Localization (ja)', () => {
   test('translates the manifest of agent-intercom', () => {
     const extension = vscode.extensions.getExtension('lipatworks.agent-intercom');
     assert.ok(extension, 'extension not found');
-    const ja = JSON.parse(
-      readFileSync(join(extension.extensionPath, 'package.nls.ja.json'), 'utf8'),
-    ) as Record<string, string>;
+    assert.strictEqual(extension.packageJSON.description, nls(extension)['description']);
+  });
+
+  test('translates the manifest of agent-intercom-audio', () => {
+    const extension = vscode.extensions.getExtension('lipatworks.agent-intercom-audio');
+    assert.ok(extension, 'extension not found');
+    const ja = nls(extension);
     assert.strictEqual(extension.packageJSON.description, ja['description']);
+    const commands = extension.packageJSON.contributes.commands as { title: LocalizedText }[];
+    assert.deepStrictEqual(
+      commands.map((c) => text(c.title)),
+      [ja['command.getProtocolVersion']],
+    );
   });
 
   test('translates command titles and falls back to English for a missing key', () => {
