@@ -37,15 +37,20 @@ export interface UserDataPathOptions {
   readonly homedir: string;
 }
 
-// The user data directories to search, the active one first, then the platform default for the
-// product quality.
+// The user data directories to search, the active one first, then the default for the product
+// quality: `VSCODE_APPDATA` when set, otherwise the platform default.
 export function userDataPathCandidates(options: UserDataPathOptions): string[] {
   const productDir = options.quality === 'insider' ? 'Code - Insiders' : 'Code';
   const candidates: string[] = [];
   if (options.activeUserDataPath) {
     candidates.push(options.activeUserDataPath);
   }
-  if (options.platform === 'win32') {
+  const pathApi = options.platform === 'win32' ? path.win32 : path.posix;
+  // VS Code's own user data path resolution checks `VSCODE_APPDATA` before the platform default.
+  const vscodeAppData = options.env.VSCODE_APPDATA;
+  if (vscodeAppData) {
+    candidates.push(pathApi.join(vscodeAppData, productDir));
+  } else if (options.platform === 'win32') {
     const appData = options.env.APPDATA;
     if (appData) {
       candidates.push(path.win32.join(appData, productDir));
@@ -56,7 +61,6 @@ export function userDataPathCandidates(options: UserDataPathOptions): string[] {
     const configHome = options.env.XDG_CONFIG_HOME || path.posix.join(options.homedir, '.config');
     candidates.push(path.posix.join(configHome, productDir));
   }
-  const pathApi = options.platform === 'win32' ? path.win32 : path.posix;
   const seen = new Set<string>();
   return candidates.filter((candidate) => {
     const key = pathApi.resolve(candidate);

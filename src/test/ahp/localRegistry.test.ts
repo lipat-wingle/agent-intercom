@@ -177,6 +177,28 @@ suite('Local agent host registry', () => {
     );
   });
 
+  test('uses VSCODE_APPDATA in place of the platform default, as VS Code does', () => {
+    assert.deepStrictEqual(
+      userDataPathCandidates({
+        activeUserDataPath: '/home/u/.vscode-server/data',
+        quality: 'insider',
+        platform: 'linux',
+        env: { VSCODE_APPDATA: '/data', XDG_CONFIG_HOME: '/xdg' },
+        homedir: '/home/u',
+      }),
+      ['/home/u/.vscode-server/data', '/data/Code - Insiders'],
+    );
+    assert.deepStrictEqual(
+      userDataPathCandidates({
+        quality: 'stable',
+        platform: 'win32',
+        env: { VSCODE_APPDATA: 'D:\\data', APPDATA: 'C:\\Users\\u\\AppData\\Roaming' },
+        homedir: 'C:\\Users\\u',
+      }),
+      ['D:\\data\\Code'],
+    );
+  });
+
   test('derives the user data directory from the global storage path', () => {
     assert.strictEqual(
       userDataPathFromGlobalStorage(
