@@ -208,6 +208,8 @@ suite('AHP client', () => {
     });
     await assert.rejects(client.subscribeRoot(), AhpRequestError);
     await assert.rejects(client.listSessions(), AhpRequestError);
+    // A timed-out request no longer waits for its answer.
+    assert.strictEqual((client as unknown as { pending: Map<number, unknown> }).pending.size, 0);
   });
 
   test('passes a JSON-RPC error to the caller', async () => {

@@ -214,7 +214,7 @@ export class AhpClient {
     });
 
     try {
-      const result = await client.requestWithTimeout(
+      const result = await client.sendRequest(
         'initialize',
         {
           protocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
@@ -250,24 +250,13 @@ export class AhpClient {
 
   // Sends a JSON-RPC request and resolves with its result.
   request(method: string, params: unknown): Promise<unknown> {
-    if (this.closed) {
-      return Promise.reject(new AhpRequestError('The AHP connection is closed.'));
-    }
-    const id = this.nextId++;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }), (error) => {
-        if (error && this.pending.delete(id)) {
-          reject(new AhpRequestError(redact(error.message, this.token)));
-        }
-      });
-    });
+    return this.sendRequest(method, params);
   }
 
   // Subscribes to `ahp-root://` and returns the root state of its snapshot.
   async subscribeRoot(): Promise<RootState> {
     const snapshot = parseSubscribeSnapshot(
-      await this.requestWithTimeout('subscribe', { channel: ROOT_RESOURCE }, this.requestTimeoutMs),
+      await this.sendRequest('subscribe', { channel: ROOT_RESOURCE }, this.requestTimeoutMs),
     );
     const state = snapshot && parseRootState(snapshot.state);
     if (!state) {
@@ -278,7 +267,7 @@ export class AhpClient {
 
   async listSessions(): Promise<SessionSummary[]> {
     const sessions = parseListSessionsResult(
-      await this.requestWithTimeout('listSessions', {}, this.requestTimeoutMs),
+      await this.sendRequest('listSessions', {}, this.requestTimeoutMs),
     );
     if (!sessions) {
       throw new AhpRequestError('The listSessions result has an unknown format.');
@@ -307,22 +296,37 @@ export class AhpClient {
     this.handleClose();
   }
 
-  private requestWithTimeout(method: string, params: unknown, timeoutMs: number): Promise<unknown> {
+  // Without `timeoutMs`, waits for the answer until the connection closes.
+  private sendRequest(method: string, params: unknown, timeoutMs?: number): Promise<unknown> {
+    if (this.closed) {
+      return Promise.reject(new AhpRequestError('The AHP connection is closed.'));
+    }
+    const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new AhpRequestError(`No answer to ${method} within ${timeoutMs} ms.`)),
-        timeoutMs,
-      );
-      this.request(method, params).then(
-        (value) => {
+      const timer =
+        timeoutMs === undefined
+          ? undefined
+          : setTimeout(() => {
+              if (this.pending.delete(id)) {
+                reject(new AhpRequestError(`No answer to ${method} within ${timeoutMs} ms.`));
+              }
+            }, timeoutMs);
+      this.pending.set(id, {
+        resolve: (value) => {
           clearTimeout(timer);
           resolve(value);
         },
-        (error: Error) => {
+        reject: (error) => {
           clearTimeout(timer);
           reject(error);
         },
-      );
+      });
+      this.socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }), (error) => {
+        if (error && this.pending.delete(id)) {
+          clearTimeout(timer);
+          reject(new AhpRequestError(redact(error.message, this.token)));
+        }
+      });
     });
   }
 
