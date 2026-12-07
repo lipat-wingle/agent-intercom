@@ -354,12 +354,13 @@ suite('AHP client', () => {
     assert.deepStrictEqual(closes, [{ initiatedByClient: true }]);
   });
 
-  test('connects to a Unix domain socket endpoint', async function () {
-    if (process.platform === 'win32') {
-      this.skip();
-    }
+  // A Windows named pipe on Windows, a Unix domain socket elsewhere.
+  test('connects to a socket endpoint', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ahp-'));
-    const socketPath = path.join(dir, 's.sock');
+    const socketPath =
+      process.platform === 'win32'
+        ? `\\\\.\\pipe\\${path.basename(dir)}`
+        : path.join(dir, 's.sock');
     try {
       server = await FakeAhpServer.start({ token: TOKEN, socketPath });
       client = await AhpClient.connect({
