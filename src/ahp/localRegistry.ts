@@ -87,7 +87,9 @@ export function isProcessAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== 'ESRCH';
+    // ESRCH: no such process. ERR_INVALID_ARG_TYPE: a value no process can have as its PID.
+    const { code } = error as NodeJS.ErrnoException;
+    return code !== 'ESRCH' && code !== 'ERR_INVALID_ARG_TYPE';
   }
 }
 

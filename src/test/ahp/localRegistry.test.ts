@@ -133,6 +133,8 @@ suite('Local agent host registry', () => {
     assert.strictEqual(isProcessAlive(process.pid), true);
     // PIDs on Linux and macOS stay below 2^22; Windows rejects this one as not running.
     assert.strictEqual(isProcessAlive(2 ** 30), false);
+    // Not a valid PID: `process.kill` throws ERR_INVALID_ARG_TYPE.
+    assert.strictEqual(isProcessAlive(2 ** 40), false);
   });
 
   test('builds user data directory candidates per platform and quality', () => {
