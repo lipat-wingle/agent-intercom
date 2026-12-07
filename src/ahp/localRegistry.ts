@@ -51,10 +51,10 @@ export function userDataPathCandidates(options: UserDataPathOptions): string[] {
   if (vscodeAppData) {
     candidates.push(pathApi.join(vscodeAppData, productDir));
   } else if (options.platform === 'win32') {
-    const appData = options.env.APPDATA;
-    if (appData) {
-      candidates.push(path.win32.join(appData, productDir));
-    }
+    const appData =
+      options.env.APPDATA ||
+      path.win32.join(options.env.USERPROFILE || options.homedir, 'AppData', 'Roaming');
+    candidates.push(path.win32.join(appData, productDir));
   } else if (options.platform === 'darwin') {
     candidates.push(path.posix.join(options.homedir, 'Library', 'Application Support', productDir));
   } else {

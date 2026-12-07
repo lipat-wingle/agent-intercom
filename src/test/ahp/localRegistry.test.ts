@@ -177,6 +177,18 @@ suite('Local agent host registry', () => {
     );
   });
 
+  test('falls back to USERPROFILE on Windows without APPDATA, as VS Code does', () => {
+    assert.deepStrictEqual(
+      userDataPathCandidates({
+        quality: 'stable',
+        platform: 'win32',
+        env: { USERPROFILE: 'C:\\Users\\u' },
+        homedir: 'C:\\Users\\u',
+      }),
+      ['C:\\Users\\u\\AppData\\Roaming\\Code'],
+    );
+  });
+
   test('uses VSCODE_APPDATA in place of the platform default, as VS Code does', () => {
     assert.deepStrictEqual(
       userDataPathCandidates({
