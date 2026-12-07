@@ -14,6 +14,8 @@ export interface FakeAhpServerOptions {
   // Answers each request method with this result or error. Defaults cover `initialize`,
   // `subscribe`, and `listSessions`.
   readonly handlers?: Readonly<Record<string, (params: unknown) => FakeAnswer>>;
+  // Sent right after the upgrade, so it reaches the client together with the HTTP 101 response.
+  readonly onConnect?: unknown;
 }
 
 export type FakeAnswer = { result: unknown } | { error: { code: number; message: string } };
@@ -102,6 +104,9 @@ export class FakeAhpServer {
         }
         socket.send(JSON.stringify({ jsonrpc: '2.0', id: message.id, ...handler(message.params) }));
       });
+      if (options.onConnect !== undefined) {
+        socket.send(JSON.stringify(options.onConnect));
+      }
       if (options.pingIntervalMs !== undefined) {
         const timeoutMs = options.pingTimeoutMs ?? options.pingIntervalMs * 3;
         const timer = setInterval(() => {

@@ -155,7 +155,7 @@ export class AhpClient {
         redact(`The AHP endpoint is not valid: ${(error as Error).message}`, token),
       );
     }
-    await new Promise<void>((resolve, reject) => {
+    const client = await new Promise<AhpClient>((resolve, reject) => {
       const fail = (error: AhpConnectionError) => {
         socket.removeAllListeners();
         socket.on('error', () => undefined);
@@ -164,7 +164,9 @@ export class AhpClient {
       };
       socket.once('open', () => {
         socket.removeAllListeners();
-        resolve();
+        // Listen before `open` returns: frames that came with the upgrade response are emitted on
+        // the next tick, before an `await` continuation runs.
+        resolve(new AhpClient(socket, token));
       });
       socket.once('unexpected-response', (_request, response) => {
         fail(
@@ -187,7 +189,6 @@ export class AhpClient {
       });
     });
 
-    const client = new AhpClient(socket, token);
     try {
       const result = await client.requestWithTimeout(
         'initialize',

@@ -190,6 +190,15 @@ suite('AHP client', () => {
     ]);
   });
 
+  test('answers a ping that arrives with the upgrade response', async () => {
+    server = await FakeAhpServer.start({
+      onConnect: { jsonrpc: '2.0', id: 'early', method: 'ping', params: {} },
+    });
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    await delay(100);
+    assert.ok(server.responses().some((message) => message.id === 'early'));
+  });
+
   test('the fake server closes a connection that does not answer pings', async () => {
     server = await FakeAhpServer.start({ pingIntervalMs: 200, pingTimeoutMs: 1000 });
     const socket = new WebSocket(server.url);
