@@ -2,6 +2,7 @@
 !package.json
 !LICENSE
 !README.md
+!package.nls*.json
 !out/*.js
 !out/!(test)/**/*.js
 !FALLBACK_BUILD

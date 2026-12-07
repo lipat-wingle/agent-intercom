@@ -24,7 +24,7 @@ jobs:
       # Read the VS Code version under test from .vscode-test.mjs for the cache key.
       - id: vscode
         run: |
-          version=$(node --input-type=module -e "console.log((await import('./.vscode-test.mjs')).default.version)")
+          version=$(node --input-type=module -e "console.log((await import('./.vscode-test.mjs')).version)")
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

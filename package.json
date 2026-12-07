@@ -1,7 +1,7 @@
 {
   "name": "agent-intercom",
-  "displayName": "Agent Intercom",
-  "description": "Operate AI agents over Agent Host Protocol with voice interaction",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "0.0.1",
   "private": true,
   "license": "MIT",
@@ -10,6 +10,7 @@
     "node": ">=22"
   },
   "main": "./out/extension.js",
+  "l10n": "./l10n",
   "activationEvents": [
     "onStartupFinished"
   ],

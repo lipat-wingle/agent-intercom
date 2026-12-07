@@ -1,7 +1,7 @@
 {
   "name": "agent-intercom-audio",
-  "displayName": "Agent Intercom Audio",
-  "description": "Microphone capture and speech recognition helper for Agent Intercom",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "0.0.1",
   "private": true,
   "license": "MIT",
@@ -24,7 +24,7 @@
     "commands": [
       {
         "command": "agentIntercomAudio.getProtocolVersion",
-        "title": "Agent Intercom Audio: Get Protocol Version"
+        "title": "%command.getProtocolVersion%"
       }
     ],
     "menus": {
