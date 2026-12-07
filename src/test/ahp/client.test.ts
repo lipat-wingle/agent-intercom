@@ -175,6 +175,18 @@ suite('AHP client', () => {
     ]);
   });
 
+  test('fails an unanswered root subscription or session list after the request timeout', async () => {
+    server = await FakeAhpServer.start({
+      handlers: { subscribe: undefined as never, listSessions: undefined as never },
+    });
+    client = await AhpClient.connect({
+      endpoint: { type: 'url', url: server.url },
+      requestTimeoutMs: 200,
+    });
+    await assert.rejects(client.subscribeRoot(), AhpRequestError);
+    await assert.rejects(client.listSessions(), AhpRequestError);
+  });
+
   test('passes a JSON-RPC error to the caller', async () => {
     server = await FakeAhpServer.start({
       handlers: { listSessions: () => ({ error: { code: -32603, message: 'boom' } }) },

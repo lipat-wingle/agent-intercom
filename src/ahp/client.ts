@@ -27,6 +27,8 @@ export interface AhpConnectOptions {
   readonly clientInfo?: { readonly name: string; readonly version?: string };
   readonly handshakeTimeoutMs?: number;
   readonly initializeTimeoutMs?: number;
+  // For `subscribeRoot` and `listSessions`.
+  readonly requestTimeoutMs?: number;
 }
 
 export type AhpConnectionErrorKind =
@@ -70,6 +72,7 @@ export interface Disposable {
 
 const DEFAULT_HANDSHAKE_TIMEOUT_MS = 10_000;
 const DEFAULT_INITIALIZE_TIMEOUT_MS = 10_000;
+const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
 const METHOD_NOT_FOUND = -32601;
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void };
@@ -143,6 +146,7 @@ export class AhpClient {
   private constructor(
     private readonly socket: WebSocket,
     private readonly token: string | undefined,
+    private readonly requestTimeoutMs: number,
   ) {
     socket.on('message', (data) => this.handleMessage(data.toString()));
     socket.on('close', () => this.handleClose());
@@ -177,7 +181,9 @@ export class AhpClient {
         socket.removeAllListeners();
         // Listen before `open` returns: frames that came with the upgrade response are emitted on
         // the next tick, before an `await` continuation runs.
-        resolve(new AhpClient(socket, token));
+        resolve(
+          new AhpClient(socket, token, options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
+        );
       });
       socket.once('unexpected-response', (_request, response) => {
         fail(
@@ -254,7 +260,7 @@ export class AhpClient {
   // Subscribes to `ahp-root://` and returns the root state of its snapshot.
   async subscribeRoot(): Promise<RootState> {
     const snapshot = parseSubscribeSnapshot(
-      await this.request('subscribe', { channel: ROOT_RESOURCE }),
+      await this.requestWithTimeout('subscribe', { channel: ROOT_RESOURCE }, this.requestTimeoutMs),
     );
     const state = snapshot && parseRootState(snapshot.state);
     if (!state) {
@@ -264,7 +270,9 @@ export class AhpClient {
   }
 
   async listSessions(): Promise<SessionSummary[]> {
-    const sessions = parseListSessionsResult(await this.request('listSessions', {}));
+    const sessions = parseListSessionsResult(
+      await this.requestWithTimeout('listSessions', {}, this.requestTimeoutMs),
+    );
     if (!sessions) {
       throw new AhpRequestError('The listSessions result has an unknown format.');
     }
