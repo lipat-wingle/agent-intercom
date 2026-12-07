@@ -320,6 +320,17 @@ suite('AHP client', () => {
     await assert.rejects(client.listSessions(), AhpRequestError);
   });
 
+  test('delivers no notification after close', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    const received: unknown[] = [];
+    client.onNotification((notification) => received.push(notification));
+    client.close();
+    server.broadcast({ jsonrpc: '2.0', method: 'action', params: { type: 'x' } });
+    await delay(100);
+    assert.deepStrictEqual(received, []);
+  });
+
   test('calls a close listener registered after the connection closed', async () => {
     server = await FakeAhpServer.start();
     client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });

@@ -359,6 +359,10 @@ export class AhpClient {
   }
 
   private handleMessage(text: string): void {
+    // ws still emits messages while its closing handshake runs.
+    if (this.closed) {
+      return;
+    }
     let message: unknown;
     try {
       message = JSON.parse(text);
