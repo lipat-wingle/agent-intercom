@@ -6,3 +6,4 @@
 !out/!(test)/**/*.js
 !package.nls*.json
 !l10n/**
+!node_modules/ws/**
