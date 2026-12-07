@@ -318,6 +318,12 @@ export class AhpClient {
       return Promise.reject(new AhpRequestError('The AHP connection is closed.'));
     }
     const id = this.nextId++;
+    let text: string;
+    try {
+      text = JSON.stringify({ jsonrpc: '2.0', id, method, params });
+    } catch (error) {
+      return Promise.reject(error as Error);
+    }
     return new Promise((resolve, reject) => {
       const timer =
         timeoutMs === undefined
@@ -337,7 +343,7 @@ export class AhpClient {
           reject(error);
         },
       });
-      this.socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }), (error) => {
+      this.socket.send(text, (error) => {
         if (error && this.pending.delete(id)) {
           clearTimeout(timer);
           reject(new AhpRequestError(redact(error.message, this.token)));

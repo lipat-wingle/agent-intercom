@@ -212,6 +212,13 @@ suite('AHP client', () => {
     assert.strictEqual((client as unknown as { pending: Map<number, unknown> }).pending.size, 0);
   });
 
+  test('rejects a request whose params cannot be serialized without leaving it pending', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    await assert.rejects(client.request('x', { n: 1n }), TypeError);
+    assert.strictEqual((client as unknown as { pending: Map<number, unknown> }).pending.size, 0);
+  });
+
   test('passes a JSON-RPC error to the caller', async () => {
     server = await FakeAhpServer.start({
       handlers: { listSessions: () => ({ error: { code: -32603, message: 'boom' } }) },
