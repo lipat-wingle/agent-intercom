@@ -225,6 +225,30 @@ suite('AHP client', () => {
     assert.deepStrictEqual(received, [{ method: 'action', params: { type: 'x' } }]);
   });
 
+  test('keeps calling listeners after one throws', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    const notifications: unknown[] = [];
+    const closes: unknown[] = [];
+    client.onNotification(() => {
+      throw new Error('notification listener failed');
+    });
+    client.onNotification((notification) => notifications.push(notification));
+    client.onClose(() => {
+      throw new Error('close listener failed');
+    });
+    client.onClose((info) => closes.push(info));
+    server.broadcast({ jsonrpc: '2.0', method: 'action', params: { type: 'x' } });
+    await delay(100);
+    assert.deepStrictEqual(notifications, [{ method: 'action', params: { type: 'x' } }]);
+    try {
+      client.close();
+    } catch {
+      // Asserted below.
+    }
+    assert.deepStrictEqual(closes, [{ initiatedByClient: true }]);
+  });
+
   test('reports a server close as not initiated by the client and rejects pending requests', async () => {
     server = await FakeAhpServer.start({ handlers: { listSessions: undefined as never } });
     client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });

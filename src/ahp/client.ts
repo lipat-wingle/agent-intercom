@@ -85,6 +85,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// Calls every listener, so one that throws neither stops the others nor reaches the socket.
+function notifyAll<T>(listeners: ReadonlySet<(value: T) => void>, value: T): void {
+  for (const listener of [...listeners]) {
+    try {
+      listener(value);
+    } catch (error) {
+      console.error('An AHP client listener failed:', error);
+    }
+  }
+}
+
 // Builds the upgrade URL and connection options without putting the URL or token in any error.
 function buildTarget(options: AhpConnectOptions): {
   url: string;
@@ -315,9 +326,7 @@ export class AhpClient {
       if (typeof id === 'number' || typeof id === 'string') {
         this.handleServerRequest(id, method);
       } else {
-        for (const listener of [...this.notificationListeners]) {
-          listener({ method, params: message.params });
-        }
+        notifyAll(this.notificationListeners, { method, params: message.params });
       }
       return;
     }
@@ -366,8 +375,6 @@ export class AhpClient {
     }
     this.pending.clear();
     const info: AhpCloseInfo = { initiatedByClient: this.closedByClient };
-    for (const listener of [...this.closeListeners]) {
-      listener(info);
-    }
+    notifyAll(this.closeListeners, info);
   }
 }
