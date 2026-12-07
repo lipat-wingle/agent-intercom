@@ -1,0 +1,275 @@
+import * as assert from 'assert';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import WebSocket from 'ws';
+import { AhpClient, AhpConnectionError, AhpRequestError } from '../../ahp/client';
+import { FAKE_ROOT_STATE, FakeAhpServer } from './fakeAhpServer';
+
+const TOKEN = 'secret-token-+/=';
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function expectConnectionError(
+  promise: Promise<unknown>,
+  kind: AhpConnectionError['kind'],
+): Promise<AhpConnectionError> {
+  try {
+    await promise;
+  } catch (error) {
+    assert.ok(error instanceof AhpConnectionError, String(error));
+    assert.strictEqual(error.kind, kind, error.message);
+    assert.ok(!error.message.includes(TOKEN), error.message);
+    assert.ok(!error.message.includes(encodeURIComponent(TOKEN)), error.message);
+    return error;
+  }
+  assert.fail('expected the connection to fail');
+}
+
+suite('AHP client', () => {
+  let server: FakeAhpServer | undefined;
+  let client: AhpClient | undefined;
+
+  teardown(async () => {
+    client?.close();
+    client = undefined;
+    await server?.stop();
+    server = undefined;
+  });
+
+  test('connects with the token and completes initialize', async () => {
+    server = await FakeAhpServer.start({ token: TOKEN });
+    client = await AhpClient.connect({
+      endpoint: { type: 'url', url: server.url },
+      connectionToken: TOKEN,
+      clientInfo: { name: 'agent-intercom', version: '1.0.0' },
+    });
+    const upgrade = new URL(server.upgradeUrls[0] ?? '', 'ws://localhost');
+    assert.strictEqual(upgrade.searchParams.get('tkn'), TOKEN);
+    const initialize = server.received.find((message) => message.method === 'initialize');
+    const params = initialize?.params as {
+      protocolVersions: string[];
+      clientId: string;
+      clientInfo: unknown;
+    };
+    assert.deepStrictEqual(params.protocolVersions, ['1.2.0']);
+    assert.strictEqual(typeof params.clientId, 'string');
+    assert.deepStrictEqual(params.clientInfo, { name: 'agent-intercom', version: '1.0.0' });
+    assert.deepStrictEqual(client.initializeResult, {
+      protocolVersion: '1.2.0',
+      serverSeq: 1,
+      serverInfo: { name: 'fake-agent-host' },
+      defaultDirectory: 'file:///home/user',
+    });
+    assert.strictEqual(client.isOpen, true);
+  });
+
+  test('sends no token when none is given', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: `${server.url}ahp` } });
+    assert.strictEqual(server.upgradeUrls[0], '/ahp');
+  });
+
+  test('reports a rejected token on HTTP 403', async () => {
+    server = await FakeAhpServer.start({ token: 'other' });
+    await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url: server.url }, connectionToken: TOKEN }),
+      'tokenRejected',
+    );
+  });
+
+  test('reports a missing token as rejected', async () => {
+    server = await FakeAhpServer.start({ token: TOKEN });
+    await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url: server.url } }),
+      'tokenRejected',
+    );
+  });
+
+  test('reports an unreachable server without the token', async () => {
+    server = await FakeAhpServer.start();
+    const url = server.url;
+    await server.stop();
+    server = undefined;
+    const error = await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url }, connectionToken: TOKEN }),
+      'unreachable',
+    );
+    assert.match(error.message, /ECONNREFUSED/);
+  });
+
+  test('reports an invalid URL without the URL or token', async () => {
+    for (const url of ['not a url', 'http://127.0.0.1:1/']) {
+      const error = await expectConnectionError(
+        AhpClient.connect({ endpoint: { type: 'url', url }, connectionToken: TOKEN }),
+        'invalidEndpoint',
+      );
+      assert.ok(!error.message.includes(url), error.message);
+    }
+  });
+
+  test('reports a failed initialize as a failed handshake', async () => {
+    server = await FakeAhpServer.start({
+      handlers: {
+        initialize: () => ({ error: { code: -32005, message: 'Unsupported protocol version' } }),
+      },
+    });
+    const error = await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url: server.url } }),
+      'handshakeFailed',
+    );
+    assert.match(error.message, /Unsupported protocol version/);
+  });
+
+  test('reports an initialize result in an unknown format as a failed handshake', async () => {
+    server = await FakeAhpServer.start({ handlers: { initialize: () => ({ result: {} }) } });
+    await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url: server.url } }),
+      'handshakeFailed',
+    );
+  });
+
+  test('reports an unanswered initialize as a failed handshake', async () => {
+    server = await FakeAhpServer.start({ handlers: { initialize: undefined as never } });
+    await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url: server.url }, initializeTimeoutMs: 200 }),
+      'handshakeFailed',
+    );
+  });
+
+  test('subscribes to the root channel and returns its agents', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    const root = await client.subscribeRoot();
+    const subscribe = server.received.find((message) => message.method === 'subscribe');
+    assert.deepStrictEqual(subscribe?.params, { channel: 'ahp-root://' });
+    assert.deepStrictEqual(root, {
+      agents: [
+        {
+          provider: 'claude',
+          displayName: 'Claude',
+          models: FAKE_ROOT_STATE.agents[0]?.models,
+        },
+      ],
+    });
+  });
+
+  test('lists sessions and drops malformed items', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    assert.deepStrictEqual(await client.listSessions(), [
+      { resource: 'ahp-session:/1', provider: 'claude', title: 'First' },
+    ]);
+  });
+
+  test('passes a JSON-RPC error to the caller', async () => {
+    server = await FakeAhpServer.start({
+      handlers: { listSessions: () => ({ error: { code: -32603, message: 'boom' } }) },
+    });
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    await assert.rejects(
+      client.listSessions(),
+      (error) => error instanceof AhpRequestError && error.code === -32603,
+    );
+  });
+
+  // The fake server scales the VS Code agent host's timing (a ping every 10 s, a close after 30 s
+  // without an answer) down by 100.
+  test('answers pings and stays open past the ping timeout', async () => {
+    server = await FakeAhpServer.start({ pingIntervalMs: 100, pingTimeoutMs: 300 });
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    await delay(1000);
+    assert.strictEqual(client.isOpen, true);
+    const pongs = server.responses();
+    assert.ok(pongs.length >= 5, `${pongs.length} pongs`);
+    assert.ok(pongs.every((message) => message.error === undefined));
+    assert.deepStrictEqual(await client.listSessions(), [
+      { resource: 'ahp-session:/1', provider: 'claude', title: 'First' },
+    ]);
+  });
+
+  test('the fake server closes a connection that does not answer pings', async () => {
+    server = await FakeAhpServer.start({ pingIntervalMs: 100, pingTimeoutMs: 300 });
+    const socket = new WebSocket(server.url);
+    const closed = new Promise<void>((resolve) => socket.on('close', () => resolve()));
+    await Promise.race([closed, delay(1000).then(() => assert.fail('the connection stayed open'))]);
+  });
+
+  test('answers unknown server requests with method not found', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    server.broadcast({ jsonrpc: '2.0', id: 7, method: 'unknownRequest', params: {} });
+    await delay(100);
+    const answer = server.responses().find((message) => message.id === 7);
+    assert.strictEqual((answer?.error as { code: number } | undefined)?.code, -32601);
+  });
+
+  test('delivers notifications', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    const received: unknown[] = [];
+    client.onNotification((notification) => received.push(notification));
+    server.broadcast({ jsonrpc: '2.0', method: 'action', params: { type: 'x' } });
+    await delay(100);
+    assert.deepStrictEqual(received, [{ method: 'action', params: { type: 'x' } }]);
+  });
+
+  test('reports a server close as not initiated by the client and rejects pending requests', async () => {
+    server = await FakeAhpServer.start({ handlers: { listSessions: undefined as never } });
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    const closes: unknown[] = [];
+    client.onClose((info) => closes.push(info));
+    const pending = client.listSessions();
+    await delay(50);
+    for (const socket of server.connections) {
+      socket.close();
+    }
+    await assert.rejects(pending, AhpRequestError);
+    assert.deepStrictEqual(closes, [{ initiatedByClient: false }]);
+    assert.strictEqual(client.isOpen, false);
+    await assert.rejects(client.listSessions(), AhpRequestError);
+  });
+
+  test('reports its own close as initiated by the client', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    const closes: unknown[] = [];
+    client.onClose((info) => closes.push(info));
+    client.close();
+    client.close();
+    assert.deepStrictEqual(closes, [{ initiatedByClient: true }]);
+  });
+
+  test('connects to a Unix domain socket endpoint', async function () {
+    if (process.platform === 'win32') {
+      this.skip();
+    }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ahp-'));
+    const socketPath = path.join(dir, 's.sock');
+    try {
+      server = await FakeAhpServer.start({ token: TOKEN, socketPath });
+      client = await AhpClient.connect({
+        endpoint: { type: 'socket', path: socketPath },
+        connectionToken: TOKEN,
+      });
+      assert.strictEqual(client.initializeResult.protocolVersion, '1.2.0');
+      const upgrade = new URL(server.upgradeUrls[0] ?? '', 'ws://localhost');
+      assert.strictEqual(upgrade.searchParams.get('tkn'), TOKEN);
+      client.close();
+      client = undefined;
+      await server.stop();
+      server = undefined;
+      await expectConnectionError(
+        AhpClient.connect({
+          endpoint: { type: 'socket', path: socketPath },
+          connectionToken: TOKEN,
+        }),
+        'unreachable',
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

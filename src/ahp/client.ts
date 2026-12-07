@@ -1,0 +1,372 @@
+import { randomUUID } from 'node:crypto';
+import * as http from 'node:http';
+import * as net from 'node:net';
+import WebSocket from 'ws';
+import {
+  type InitializeResult,
+  type RootState,
+  ROOT_RESOURCE,
+  type SessionSummary,
+  SUPPORTED_PROTOCOL_VERSIONS,
+  parseInitializeResult,
+  parseListSessionsResult,
+  parseRootState,
+  parseSubscribeSnapshot,
+} from './protocol';
+
+export type AhpEndpoint =
+  // A `ws://` or `wss://` URL.
+  | { readonly type: 'url'; readonly url: string }
+  // A Unix domain socket or Windows named pipe.
+  | { readonly type: 'socket'; readonly path: string };
+
+export interface AhpConnectOptions {
+  readonly endpoint: AhpEndpoint;
+  // Sent as the `tkn` query parameter of the WebSocket upgrade.
+  readonly connectionToken?: string;
+  readonly clientInfo?: { readonly name: string; readonly version?: string };
+  readonly handshakeTimeoutMs?: number;
+  readonly initializeTimeoutMs?: number;
+}
+
+export type AhpConnectionErrorKind =
+  'invalidEndpoint' | 'tokenRejected' | 'unreachable' | 'handshakeFailed';
+
+// A failure to connect. The message never contains the connection token.
+export class AhpConnectionError extends Error {
+  constructor(
+    readonly kind: AhpConnectionErrorKind,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AhpConnectionError';
+  }
+}
+
+// A JSON-RPC error response, or a request that ended because the connection closed.
+export class AhpRequestError extends Error {
+  constructor(
+    message: string,
+    readonly code?: number,
+  ) {
+    super(message);
+    this.name = 'AhpRequestError';
+  }
+}
+
+export interface AhpNotification {
+  readonly method: string;
+  readonly params: unknown;
+}
+
+export interface AhpCloseInfo {
+  // True when `close()` closed the connection.
+  readonly initiatedByClient: boolean;
+}
+
+export interface Disposable {
+  dispose(): void;
+}
+
+const DEFAULT_HANDSHAKE_TIMEOUT_MS = 10_000;
+const DEFAULT_INITIALIZE_TIMEOUT_MS = 10_000;
+const METHOD_NOT_FOUND = -32601;
+
+type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void };
+
+function redact(text: string, token: string | undefined): string {
+  if (!token) {
+    return text;
+  }
+  return text.split(token).join('***').split(encodeURIComponent(token)).join('***');
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Builds the upgrade URL and connection options without putting the URL or token in any error.
+function buildTarget(options: AhpConnectOptions): {
+  url: string;
+  wsOptions: WebSocket.ClientOptions;
+} {
+  const handshakeTimeout = options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS;
+  let url: URL;
+  const wsOptions: WebSocket.ClientOptions = { handshakeTimeout };
+  if (options.endpoint.type === 'url') {
+    try {
+      url = new URL(options.endpoint.url);
+    } catch {
+      throw new AhpConnectionError('invalidEndpoint', 'The AHP URL is not a valid URL.');
+    }
+    if (url.protocol !== 'ws:' && url.protocol !== 'wss:') {
+      throw new AhpConnectionError(
+        'invalidEndpoint',
+        'The AHP URL must start with ws:// or wss://.',
+      );
+    }
+  } else {
+    const socketPath = options.endpoint.path;
+    url = new URL('ws://localhost/');
+    // An agent of its own, because VS Code's proxy support replaces the default agent and would
+    // ignore a `createConnection` option.
+    const agent = new http.Agent();
+    agent.createConnection = () => net.connect(socketPath);
+    wsOptions.agent = agent;
+  }
+  if (options.connectionToken) {
+    url.searchParams.set('tkn', options.connectionToken);
+  }
+  return { url: url.toString(), wsOptions };
+}
+
+// A connection to an AHP server after the `initialize` handshake.
+export class AhpClient {
+  private nextId = 1;
+  private readonly pending = new Map<number, Pending>();
+  private readonly notificationListeners = new Set<(notification: AhpNotification) => void>();
+  private readonly closeListeners = new Set<(info: AhpCloseInfo) => void>();
+  private closedByClient = false;
+  private closed = false;
+
+  private constructor(
+    private readonly socket: WebSocket,
+    private readonly token: string | undefined,
+  ) {
+    socket.on('message', (data) => this.handleMessage(data.toString()));
+    socket.on('close', () => this.handleClose());
+    // `close` follows every `error`.
+    socket.on('error', () => undefined);
+  }
+
+  // The `initialize` result. Set before `connect` resolves.
+  initializeResult!: InitializeResult;
+
+  // Opens the WebSocket and completes the `initialize` handshake.
+  static async connect(options: AhpConnectOptions): Promise<AhpClient> {
+    const token = options.connectionToken;
+    const { url, wsOptions } = buildTarget(options);
+    let socket: WebSocket;
+    try {
+      socket = new WebSocket(url, wsOptions);
+    } catch (error) {
+      throw new AhpConnectionError(
+        'invalidEndpoint',
+        redact(`The AHP endpoint is not valid: ${(error as Error).message}`, token),
+      );
+    }
+    await new Promise<void>((resolve, reject) => {
+      const fail = (error: AhpConnectionError) => {
+        socket.removeAllListeners();
+        socket.on('error', () => undefined);
+        socket.terminate();
+        reject(error);
+      };
+      socket.once('open', () => {
+        socket.removeAllListeners();
+        resolve();
+      });
+      socket.once('unexpected-response', (_request, response) => {
+        fail(
+          response.statusCode === 403
+            ? new AhpConnectionError(
+                'tokenRejected',
+                'The AHP server rejected the connection token.',
+              )
+            : new AhpConnectionError(
+                'handshakeFailed',
+                `The AHP server answered the WebSocket upgrade with HTTP ${response.statusCode}.`,
+              ),
+        );
+      });
+      socket.once('error', (error) => {
+        fail(new AhpConnectionError('unreachable', redact(error.message, token)));
+      });
+      socket.once('close', () => {
+        fail(new AhpConnectionError('unreachable', 'The AHP server closed the connection.'));
+      });
+    });
+
+    const client = new AhpClient(socket, token);
+    try {
+      const result = await client.requestWithTimeout(
+        'initialize',
+        {
+          protocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
+          clientId: randomUUID(),
+          ...(options.clientInfo && { clientInfo: options.clientInfo }),
+        },
+        options.initializeTimeoutMs ?? DEFAULT_INITIALIZE_TIMEOUT_MS,
+      );
+      const initializeResult = parseInitializeResult(result);
+      if (!initializeResult) {
+        throw new AhpRequestError('The initialize result has an unknown format.');
+      }
+      client.initializeResult = initializeResult;
+    } catch (error) {
+      client.close();
+      throw new AhpConnectionError(
+        'handshakeFailed',
+        redact(`The AHP initialize handshake failed: ${(error as Error).message}`, token),
+      );
+    }
+    return client;
+  }
+
+  get isOpen(): boolean {
+    return !this.closed;
+  }
+
+  // Sends a JSON-RPC request and resolves with its result.
+  request(method: string, params: unknown): Promise<unknown> {
+    if (this.closed) {
+      return Promise.reject(new AhpRequestError('The AHP connection is closed.'));
+    }
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }), (error) => {
+        if (error && this.pending.delete(id)) {
+          reject(new AhpRequestError(redact(error.message, this.token)));
+        }
+      });
+    });
+  }
+
+  // Subscribes to `ahp-root://` and returns the root state of its snapshot.
+  async subscribeRoot(): Promise<RootState> {
+    const snapshot = parseSubscribeSnapshot(
+      await this.request('subscribe', { channel: ROOT_RESOURCE }),
+    );
+    const state = snapshot && parseRootState(snapshot.state);
+    if (!state) {
+      throw new AhpRequestError('The root subscription result has an unknown format.');
+    }
+    return state;
+  }
+
+  async listSessions(): Promise<SessionSummary[]> {
+    const sessions = parseListSessionsResult(await this.request('listSessions', {}));
+    if (!sessions) {
+      throw new AhpRequestError('The listSessions result has an unknown format.');
+    }
+    return sessions;
+  }
+
+  onNotification(listener: (notification: AhpNotification) => void): Disposable {
+    this.notificationListeners.add(listener);
+    return { dispose: () => this.notificationListeners.delete(listener) };
+  }
+
+  // Called once when the connection closes, whether by `close()` or by the server or network.
+  onClose(listener: (info: AhpCloseInfo) => void): Disposable {
+    this.closeListeners.add(listener);
+    return { dispose: () => this.closeListeners.delete(listener) };
+  }
+
+  close(): void {
+    if (this.closed) {
+      return;
+    }
+    this.closedByClient = true;
+    this.socket.close();
+    // Settle at once instead of waiting for the closing handshake.
+    this.handleClose();
+  }
+
+  private requestWithTimeout(method: string, params: unknown, timeoutMs: number): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new AhpRequestError(`No answer to ${method} within ${timeoutMs} ms.`)),
+        timeoutMs,
+      );
+      this.request(method, params).then(
+        (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        (error: Error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
+  }
+
+  private send(message: unknown): void {
+    if (!this.closed) {
+      this.socket.send(JSON.stringify(message));
+    }
+  }
+
+  private handleMessage(text: string): void {
+    let message: unknown;
+    try {
+      message = JSON.parse(text);
+    } catch {
+      return;
+    }
+    if (!isRecord(message)) {
+      return;
+    }
+    const { id, method } = message;
+    if (typeof method === 'string') {
+      if (typeof id === 'number' || typeof id === 'string') {
+        this.handleServerRequest(id, method);
+      } else {
+        for (const listener of [...this.notificationListeners]) {
+          listener({ method, params: message.params });
+        }
+      }
+      return;
+    }
+    if (typeof id !== 'number') {
+      return;
+    }
+    const pending = this.pending.get(id);
+    if (!pending) {
+      return;
+    }
+    this.pending.delete(id);
+    if (isRecord(message.error)) {
+      const { code, message: errorMessage } = message.error;
+      pending.reject(
+        new AhpRequestError(
+          redact(typeof errorMessage === 'string' ? errorMessage : 'Unknown error', this.token),
+          typeof code === 'number' ? code : undefined,
+        ),
+      );
+    } else {
+      pending.resolve(message.result);
+    }
+  }
+
+  // The server sends `ping` as a request and closes the connection when it is not answered.
+  private handleServerRequest(id: number | string, method: string): void {
+    if (method === 'ping') {
+      this.send({ jsonrpc: '2.0', id, result: {} });
+    } else {
+      this.send({
+        jsonrpc: '2.0',
+        id,
+        error: { code: METHOD_NOT_FOUND, message: `Method not found: ${method}` },
+      });
+    }
+  }
+
+  private handleClose(): void {
+    if (this.closed) {
+      return;
+    }
+    this.closed = true;
+    const error = new AhpRequestError('The AHP connection is closed.');
+    for (const pending of this.pending.values()) {
+      pending.reject(error);
+    }
+    this.pending.clear();
+    const info: AhpCloseInfo = { initiatedByClient: this.closedByClient };
+    for (const listener of [...this.closeListeners]) {
+      listener(info);
+    }
+  }
+}
