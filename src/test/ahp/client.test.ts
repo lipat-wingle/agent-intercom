@@ -175,15 +175,15 @@ suite('AHP client', () => {
     );
   });
 
-  // The fake server scales the VS Code agent host's timing (a ping every 10 s, a close after 30 s
-  // without an answer) down by 100.
+  // The fake server shortens the VS Code agent host's timing (a ping every 10 s, a close after 30 s
+  // without an answer) to a ping every 200 ms and a close after 1 s, and the test runs 3 s.
   test('answers pings and stays open past the ping timeout', async () => {
-    server = await FakeAhpServer.start({ pingIntervalMs: 100, pingTimeoutMs: 300 });
+    server = await FakeAhpServer.start({ pingIntervalMs: 200, pingTimeoutMs: 1000 });
     client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
-    await delay(1000);
+    await delay(3000);
     assert.strictEqual(client.isOpen, true);
     const pongs = server.responses();
-    assert.ok(pongs.length >= 5, `${pongs.length} pongs`);
+    assert.ok(pongs.length >= 8, `${pongs.length} pongs`);
     assert.ok(pongs.every((message) => message.error === undefined));
     assert.deepStrictEqual(await client.listSessions(), [
       { resource: 'ahp-session:/1', provider: 'claude', title: 'First' },
@@ -191,10 +191,10 @@ suite('AHP client', () => {
   });
 
   test('the fake server closes a connection that does not answer pings', async () => {
-    server = await FakeAhpServer.start({ pingIntervalMs: 100, pingTimeoutMs: 300 });
+    server = await FakeAhpServer.start({ pingIntervalMs: 200, pingTimeoutMs: 1000 });
     const socket = new WebSocket(server.url);
     const closed = new Promise<void>((resolve) => socket.on('close', () => resolve()));
-    await Promise.race([closed, delay(1000).then(() => assert.fail('the connection stayed open'))]);
+    await Promise.race([closed, delay(3000).then(() => assert.fail('the connection stayed open'))]);
   });
 
   test('answers unknown server requests with method not found', async () => {
