@@ -214,6 +214,12 @@ export class AhpClient {
       if (!initializeResult) {
         throw new AhpRequestError('The initialize result has an unknown format.');
       }
+      // The server selects one of the offered versions, and both sides then use it.
+      if (!SUPPORTED_PROTOCOL_VERSIONS.includes(initializeResult.protocolVersion)) {
+        throw new AhpRequestError(
+          `The server selected protocol version ${initializeResult.protocolVersion}, which was not offered.`,
+        );
+      }
       client.initializeResult = initializeResult;
     } catch (error) {
       client.close();

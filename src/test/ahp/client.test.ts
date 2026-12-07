@@ -131,6 +131,17 @@ suite('AHP client', () => {
     );
   });
 
+  test('reports a protocol version the client did not offer as a failed handshake', async () => {
+    server = await FakeAhpServer.start({
+      handlers: { initialize: () => ({ result: { protocolVersion: '2.0.0' } }) },
+    });
+    const error = await expectConnectionError(
+      AhpClient.connect({ endpoint: { type: 'url', url: server.url } }),
+      'handshakeFailed',
+    );
+    assert.match(error.message, /2\.0\.0/);
+  });
+
   test('reports an unanswered initialize as a failed handshake', async () => {
     server = await FakeAhpServer.start({ handlers: { initialize: undefined as never } });
     await expectConnectionError(
