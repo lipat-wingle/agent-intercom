@@ -1,5 +1,7 @@
 import * as assert from 'assert';
 import * as fs from 'node:fs';
+import * as http from 'node:http';
+import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import WebSocket from 'ws';
@@ -98,6 +100,27 @@ suite('AHP client', () => {
       'unreachable',
     );
     assert.match(error.message, /ECONNREFUSED/);
+  });
+
+  test('reports an invalid upgrade response as a failed handshake', async () => {
+    const httpServer = http.createServer();
+    httpServer.on('upgrade', (_request, socket: net.Socket) => {
+      socket.end(
+        'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' +
+          'Sec-WebSocket-Accept: wrong\r\n\r\n',
+      );
+    });
+    await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = httpServer.address() as net.AddressInfo;
+      const error = await expectConnectionError(
+        AhpClient.connect({ endpoint: { type: 'url', url: `ws://127.0.0.1:${port}/` } }),
+        'handshakeFailed',
+      );
+      assert.match(error.message, /Sec-WebSocket-Accept/);
+    } finally {
+      await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    }
   });
 
   test('reports an invalid URL without the URL or token', async () => {

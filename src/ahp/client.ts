@@ -198,11 +198,18 @@ export class AhpClient {
               ),
         );
       });
+      // ws emits `upgrade` for a 101 response before it validates the response headers.
+      let answered = false;
+      socket.once('upgrade', () => {
+        answered = true;
+      });
+      const failureKind = (): AhpConnectionErrorKind =>
+        answered ? 'handshakeFailed' : 'unreachable';
       socket.once('error', (error) => {
-        fail(new AhpConnectionError('unreachable', redact(error.message, token)));
+        fail(new AhpConnectionError(failureKind(), redact(error.message, token)));
       });
       socket.once('close', () => {
-        fail(new AhpConnectionError('unreachable', 'The AHP server closed the connection.'));
+        fail(new AhpConnectionError(failureKind(), 'The AHP server closed the connection.'));
       });
     });
 
