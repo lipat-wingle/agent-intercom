@@ -313,6 +313,19 @@ suite('AHP client', () => {
     await assert.rejects(client.listSessions(), AhpRequestError);
   });
 
+  test('calls a close listener registered after the connection closed', async () => {
+    server = await FakeAhpServer.start();
+    client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });
+    for (const socket of server.connections) {
+      socket.close();
+    }
+    await delay(100);
+    const closes: unknown[] = [];
+    client.onClose((info) => closes.push(info));
+    await delay(0);
+    assert.deepStrictEqual(closes, [{ initiatedByClient: false }]);
+  });
+
   test('reports its own close as initiated by the client', async () => {
     server = await FakeAhpServer.start();
     client = await AhpClient.connect({ endpoint: { type: 'url', url: server.url } });

@@ -142,6 +142,7 @@ export class AhpClient {
   private readonly closeListeners = new Set<(info: AhpCloseInfo) => void>();
   private closedByClient = false;
   private closed = false;
+  private closeInfo: AhpCloseInfo | undefined;
 
   private constructor(
     private readonly socket: WebSocket,
@@ -281,7 +282,22 @@ export class AhpClient {
   }
 
   // Called once when the connection closes, whether by `close()` or by the server or network.
+  // A listener added after the close is called on the next microtask.
   onClose(listener: (info: AhpCloseInfo) => void): Disposable {
+    const closeInfo = this.closeInfo;
+    if (closeInfo) {
+      let disposed = false;
+      queueMicrotask(() => {
+        if (!disposed) {
+          notifyAll(new Set([listener]), closeInfo);
+        }
+      });
+      return {
+        dispose: () => {
+          disposed = true;
+        },
+      };
+    }
     this.closeListeners.add(listener);
     return { dispose: () => this.closeListeners.delete(listener) };
   }
@@ -400,6 +416,7 @@ export class AhpClient {
     }
     this.pending.clear();
     const info: AhpCloseInfo = { initiatedByClient: this.closedByClient };
+    this.closeInfo = info;
     notifyAll(this.closeListeners, info);
   }
 }
