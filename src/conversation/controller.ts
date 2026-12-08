@@ -137,6 +137,10 @@ export class ConversationController {
       let change: ConversationChange | undefined;
       while ((change = this.pendingChanges.shift())) {
         for (const listener of [...this.listeners]) {
+          // A listener disposed by an earlier listener during this change is not called.
+          if (!this.listeners.has(listener)) {
+            continue;
+          }
           try {
             listener(change);
           } catch (error) {

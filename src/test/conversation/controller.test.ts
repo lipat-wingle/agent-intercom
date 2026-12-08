@@ -201,4 +201,13 @@ suite('Conversation controller', () => {
     controller.channelAttached();
     assert.deepStrictEqual(changes, []);
   });
+
+  test('does not call a listener disposed by an earlier listener during the same change', () => {
+    const controller = new ConversationController();
+    const changes: ConversationChange[] = [];
+    controller.onDidChange(() => later.dispose());
+    const later = controller.onDidChange((change) => changes.push(change));
+    controller.channelAttached();
+    assert.deepStrictEqual(changes, []);
+  });
 });
