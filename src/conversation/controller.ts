@@ -34,7 +34,12 @@ const NOT_READY: ConversationState = { kind: 'notReady' };
 export class ConversationController {
   private currentState: ConversationState = NOT_READY;
   private readonly listeners = new Set<(change: ConversationChange) => void>();
-  private readonly pendingChanges: ConversationChange[] = [];
+  // Each change keeps the listeners subscribed when it happened, so a listener that subscribes
+  // during notification does not receive a change already applied before it subscribed.
+  private readonly pendingChanges: {
+    readonly change: ConversationChange;
+    readonly listeners: readonly ((change: ConversationChange) => void)[];
+  }[] = [];
   private notifying = false;
 
   get state(): ConversationState {
@@ -127,17 +132,21 @@ export class ConversationController {
   // change made by a listener is delivered after every listener has seen the current one, so all
   // listeners see the changes in the order they happened.
   private transition(current: ConversationState, reason: ConversationChangeReason): void {
-    this.pendingChanges.push({ previous: this.currentState, current, reason });
+    this.pendingChanges.push({
+      change: { previous: this.currentState, current, reason },
+      listeners: [...this.listeners],
+    });
     this.currentState = current;
     if (this.notifying) {
       return;
     }
     this.notifying = true;
     try {
-      let change: ConversationChange | undefined;
-      while ((change = this.pendingChanges.shift())) {
-        for (const listener of [...this.listeners]) {
-          // A listener disposed by an earlier listener during this change is not called.
+      let pending: (typeof this.pendingChanges)[number] | undefined;
+      while ((pending = this.pendingChanges.shift())) {
+        const { change, listeners } = pending;
+        for (const listener of listeners) {
+          // A listener disposed after this change happened is not called.
           if (!this.listeners.has(listener)) {
             continue;
           }

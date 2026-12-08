@@ -202,6 +202,21 @@ suite('Conversation controller', () => {
     assert.deepStrictEqual(changes, []);
   });
 
+  test('does not deliver changes made before a listener subscribed during notification', () => {
+    const controller = new ConversationController();
+    controller.channelAttached();
+    const changes: ConversationChange[] = [];
+    controller.onDidChange((change) => {
+      if (change.reason.kind === 'voiceTurnedOn') {
+        controller.turnVoiceOff();
+        controller.onDidChange((later) => changes.push(later));
+      }
+    });
+    controller.turnVoiceOn();
+    assert.deepStrictEqual(controller.state, VOICE_OFF);
+    assert.deepStrictEqual(changes, []);
+  });
+
   test('does not call a listener disposed by an earlier listener during the same change', () => {
     const controller = new ConversationController();
     const changes: ConversationChange[] = [];
