@@ -54,7 +54,9 @@ export class ConversationController {
     return this.currentState.kind === 'ready' && this.currentState.voice === 'on';
   }
 
-  // Called after the state has changed, once per change.
+  // Called after the state has changed, once per change. While a change is delivered, `state`,
+  // `isReady`, and `isVoiceOn` may already reflect a later change made by a listener, so act on the
+  // delivered change instead.
   onDidChange(listener: (change: ConversationChange) => void): Disposable {
     this.listeners.add(listener);
     return { dispose: () => this.listeners.delete(listener) };
