@@ -176,6 +176,23 @@ suite('Conversation controller', () => {
     assert.strictEqual(changes.length, 1);
   });
 
+  test('delivers a change made by a listener after every listener saw the earlier one', () => {
+    const controller = new ConversationController();
+    controller.channelAttached();
+    controller.onDidChange((change) => {
+      if (change.reason.kind === 'voiceTurnedOn') {
+        controller.turnVoiceOff();
+      }
+    });
+    const changes = record(controller);
+    controller.turnVoiceOn();
+    assert.deepStrictEqual(controller.state, VOICE_OFF);
+    assert.deepStrictEqual(changes, [
+      { previous: VOICE_OFF, current: VOICE_ON, reason: { kind: 'voiceTurnedOn' } },
+      { previous: VOICE_ON, current: VOICE_OFF, reason: { kind: 'voiceTurnedOff' } },
+    ]);
+  });
+
   test('stops notifying a disposed listener', () => {
     const controller = new ConversationController();
     const changes: ConversationChange[] = [];

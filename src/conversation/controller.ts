@@ -34,6 +34,8 @@ const NOT_READY: ConversationState = { kind: 'notReady' };
 export class ConversationController {
   private currentState: ConversationState = NOT_READY;
   private readonly listeners = new Set<(change: ConversationChange) => void>();
+  private readonly pendingChanges: ConversationChange[] = [];
+  private notifying = false;
 
   get state(): ConversationState {
     return this.currentState;
@@ -121,16 +123,29 @@ export class ConversationController {
     return true;
   }
 
-  // Updates the state before notifying, so a listener that calls back in sees the new state.
+  // Updates the state before notifying, so a listener that calls back in sees the new state. A
+  // change made by a listener is delivered after every listener has seen the current one, so all
+  // listeners see the changes in the order they happened.
   private transition(current: ConversationState, reason: ConversationChangeReason): void {
-    const change: ConversationChange = { previous: this.currentState, current, reason };
+    this.pendingChanges.push({ previous: this.currentState, current, reason });
     this.currentState = current;
-    for (const listener of [...this.listeners]) {
-      try {
-        listener(change);
-      } catch (error) {
-        console.error('A conversation controller listener failed:', error);
+    if (this.notifying) {
+      return;
+    }
+    this.notifying = true;
+    try {
+      let change: ConversationChange | undefined;
+      while ((change = this.pendingChanges.shift())) {
+        for (const listener of [...this.listeners]) {
+          try {
+            listener(change);
+          } catch (error) {
+            console.error('A conversation controller listener failed:', error);
+          }
+        }
       }
+    } finally {
+      this.notifying = false;
     }
   }
 }
