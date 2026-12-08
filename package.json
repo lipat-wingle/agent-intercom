@@ -35,6 +35,7 @@
     "@types/mocha": "^10.0.10",
     "@types/node": "~20.19.0",
     "@types/vscode": "~1.100.0",
+    "@types/ws": "^8.18.2",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
@@ -68,5 +69,8 @@
   },
   "workspaces": [
     "agent-intercom-audio"
-  ]
+  ],
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
 }

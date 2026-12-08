@@ -17,3 +17,4 @@ Applies to `AGENTS.md`, `CLAUDE.md`, `skills/**/*.md`, and other files written f
 ## Verification
 
 - Before committing, run only checks that the pre-commit hook does not run: `npm run typecheck`, and `npm test` after changing `src/`.
+- To run a subset of the extension tests, run `vscode-test` with `--grep <pattern>` after `npm run compile`, the way the `test` script in `package.json` runs it. When `xvfb-run` is available, never rerun it without `xvfb-run`, for example after a test failure.

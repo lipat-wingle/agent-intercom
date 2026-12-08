@@ -1,2 +1,3 @@
-// Placeholder: ahp module is implemented by later tasks of add-voice-agent-intercom.
-export {};
+export * from './client';
+export * from './localRegistry';
+export * from './protocol';
