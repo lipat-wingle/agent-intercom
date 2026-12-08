@@ -33,12 +33,13 @@ const NOT_READY: ConversationState = { kind: 'notReady' };
 
 export class ConversationController {
   private currentState: ConversationState = NOT_READY;
-  private readonly listeners = new Set<(change: ConversationChange) => void>();
+  // One entry per subscription, so a function subscribed twice is two subscriptions.
+  private readonly listeners = new Set<{ readonly notify: (change: ConversationChange) => void }>();
   // Each change keeps the listeners subscribed when it happened, so a listener that subscribes
   // during notification does not receive a change already applied before it subscribed.
   private readonly pendingChanges: {
     readonly change: ConversationChange;
-    readonly listeners: readonly ((change: ConversationChange) => void)[];
+    readonly listeners: readonly { readonly notify: (change: ConversationChange) => void }[];
   }[] = [];
   private notifying = false;
 
@@ -58,8 +59,9 @@ export class ConversationController {
   // `isReady`, and `isVoiceOn` may already reflect a later change made by a listener, so act on the
   // delivered change instead.
   onDidChange(listener: (change: ConversationChange) => void): Disposable {
-    this.listeners.add(listener);
-    return { dispose: () => this.listeners.delete(listener) };
+    const entry = { notify: listener };
+    this.listeners.add(entry);
+    return { dispose: () => this.listeners.delete(entry) };
   }
 
   // Enters the ready state with voice off. Returns false and changes nothing when already ready,
@@ -153,7 +155,7 @@ export class ConversationController {
             continue;
           }
           try {
-            listener(change);
+            listener.notify(change);
           } catch (error) {
             console.error('A conversation controller listener failed:', error);
           }

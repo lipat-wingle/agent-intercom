@@ -217,6 +217,18 @@ suite('Conversation controller', () => {
     assert.deepStrictEqual(changes, []);
   });
 
+  test('keeps one subscription of a function subscribed twice after disposing the other', () => {
+    const controller = new ConversationController();
+    const changes: ConversationChange[] = [];
+    const listener = (change: ConversationChange) => changes.push(change);
+    controller.onDidChange(listener);
+    controller.onDidChange(listener).dispose();
+    controller.channelAttached();
+    assert.deepStrictEqual(changes, [
+      { previous: NOT_READY, current: VOICE_OFF, reason: { kind: 'channelAttached' } },
+    ]);
+  });
+
   test('does not call a listener disposed by an earlier listener during the same change', () => {
     const controller = new ConversationController();
     const changes: ConversationChange[] = [];
