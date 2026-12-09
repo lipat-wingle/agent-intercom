@@ -8,7 +8,7 @@
 | `agentIntercom.ahp.url`            | `ws://localhost` | The agent host URL for the `manual` mode. It starts with `ws://` or `wss://` and contains no port and no `tkn` connection token. Not used in the `local` mode.                                                              |
 | `agentIntercom.ahp.port`           | `8080`           | The agent host port for the `manual` mode, from 1 to 65535. Not used in the `local` mode.                                                                                                                                   |
 
-These settings can be set in user settings and in remote settings, but not in workspace settings, so that a workspace cannot send the connection token to another host.
+Set these settings in your user settings in a local window and in the remote settings in a remote window, such as a dev container; a remote window ignores them in your local user settings. Workspace settings cannot set them, so that a workspace cannot send the connection token to another host.
 
 The `manual` mode sends the connection token set with **Agent Intercom: Set Connection Token**, which keeps it in VS Code's secret storage, not in the settings. **Agent Intercom: Clear Connection Token** removes it.
 
