@@ -313,14 +313,16 @@ export class ConnectionManager {
       return;
     }
     if (sessions.length === 0) {
+      // The notification stays open until the user closes it, so other commands do not wait for
+      // it. Its button queues Create Channel as a new operation.
       const create = vscode.l10n.t('Create Channel');
-      const action = await this.options.ui.showInfo(
-        vscode.l10n.t('There is no channel to resume.'),
-        create,
-      );
-      if (action === create) {
-        await this.createChannelNow();
-      }
+      void this.options.ui
+        .showInfo(vscode.l10n.t('There is no channel to resume.'), create)
+        .then((action) => {
+          if (action === create) {
+            void this.createChannel();
+          }
+        });
       return;
     }
     const agentNames = new Map(

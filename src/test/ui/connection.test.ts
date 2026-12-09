@@ -23,7 +23,8 @@ class FakeUi implements ConnectionUi {
   readonly infos: string[] = [];
   readonly pickAnswers: PickAnswer[] = [];
   readonly inputAnswers: InputAnswer[] = [];
-  readonly infoAnswers: (string | undefined)[] = [];
+  // A promise answers when it settles, like a notification the user closes later.
+  readonly infoAnswers: (string | undefined | Promise<string | undefined>)[] = [];
   readonly picked: (readonly vscode.QuickPickItem[])[] = [];
   readonly inputs: vscode.InputBoxOptions[] = [];
 
@@ -61,6 +62,14 @@ class MemoryTokens implements TokenStore {
   }
   async delete() {
     this.value = undefined;
+  }
+}
+
+// Resolves once `condition` holds, polling for up to two seconds.
+async function until(condition: () => boolean): Promise<void> {
+  for (let elapsed = 0; !condition(); elapsed += 10) {
+    assert.ok(elapsed < 2000, 'condition not met in time');
+    await new Promise((resolve) => setTimeout(resolve, 10));
   }
 }
 
@@ -555,8 +564,21 @@ suite('Connection manager', () => {
       h.ui.inputAnswers.push(keepValue);
       await h.manager.resumeChannel();
       assert.ok(h.ui.infos.includes('There is no channel to resume.'));
+      await until(() => h.controller.isReady);
       assert.strictEqual(receivedMethod(server, 'createSession').length, 1);
-      assert.strictEqual(h.controller.isReady, true);
+    });
+
+    test('runs later commands while the offer to create is still open', async () => {
+      const { h } = await connected({
+        handlers: { listSessions: () => ({ result: { items: [] } }) },
+      });
+      h.ui.infoAnswers.push(new Promise(() => undefined));
+      void h.manager.resumeChannel();
+      const disconnected = h.manager.disconnect().then(() => true);
+      const timedOut = new Promise((resolve) => setTimeout(() => resolve(false), 1000));
+      assert.strictEqual(await Promise.race([disconnected, timedOut]), true);
+      assert.strictEqual(h.manager.isConnected, false);
+      assert.strictEqual(h.context.get(CONNECTED_CONTEXT_KEY), false);
     });
 
     test('stays not ready when the offer to create is declined', async () => {
