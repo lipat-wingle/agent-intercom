@@ -108,9 +108,11 @@ function settingProblemMessage(problem: AhpSettingProblem): string {
 }
 
 function describeEndpoint(host: LocalAgentHost): string {
-  return host.endpoint.type === 'tcp'
-    ? `${host.endpoint.host}:${host.endpoint.port}`
-    : host.endpoint.path;
+  if (host.endpoint.type !== 'tcp') {
+    return host.endpoint.path;
+  }
+  const { host: name, port } = host.endpoint;
+  return name.includes(':') ? `[${name}]:${port}` : `${name}:${port}`;
 }
 
 // Shows a `file:` URI as a path and any other URI as it is.

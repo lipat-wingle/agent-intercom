@@ -112,7 +112,12 @@ suite('Connection manager', () => {
     return server;
   }
 
-  async function register(port: number, instanceId: string, token?: string): Promise<void> {
+  async function register(
+    port: number,
+    instanceId: string,
+    token?: string,
+    host = '127.0.0.1',
+  ): Promise<void> {
     const dir = path.join(userDataPath, 'agent-host', 'local-endpoint', 'entries');
     await fs.mkdir(dir, { recursive: true });
     const entry = {
@@ -120,7 +125,7 @@ suite('Connection manager', () => {
       type: 'editor',
       pid: process.pid,
       instanceId,
-      endpoint: { type: 'tcp', host: '127.0.0.1', port },
+      endpoint: { type: 'tcp', host, port },
       ...(token && { connectionToken: token }),
     };
     await fs.writeFile(
@@ -210,6 +215,18 @@ suite('Connection manager', () => {
       assert.strictEqual(h.manager.isConnected, true);
       assert.strictEqual(first.connections.length, 0);
       assert.strictEqual(second.connections.length, 1);
+    });
+
+    test('shows an IPv6 host in brackets', async () => {
+      await register(8080, 'first', undefined, '::1');
+      await register(8081, 'second');
+      const h = harness();
+      h.ui.pickAnswers.push(() => undefined);
+      await h.manager.connect();
+      assert.deepStrictEqual(h.ui.picked[0]?.map((item) => item.description).sort(), [
+        '127.0.0.1:8081',
+        '[::1]:8080',
+      ]);
     });
 
     test('does not connect when the choice is cancelled', async () => {
