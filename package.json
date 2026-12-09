@@ -64,7 +64,7 @@
             "local",
             "manual"
           ],
-          "enumDescriptions": [
+          "markdownEnumDescriptions": [
             "%config.ahp.connectionMode.local%",
             "%config.ahp.connectionMode.manual%"
           ],
