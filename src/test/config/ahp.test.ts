@@ -51,6 +51,8 @@ suite('AHP settings', () => {
       'WS://host/',
       'ws://[::1]/ahp',
       'ws://user@host/',
+      // `URL` reads a backslash as a path separator, so `:v2` is in the path, not a port.
+      'ws://host\\ahp:v2',
     ]) {
       assert.deepStrictEqual(manual(url, 8080), {
         settings: { mode: 'manual', url, port: 8080 },

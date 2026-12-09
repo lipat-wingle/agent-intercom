@@ -36,10 +36,11 @@ export interface AhpSettingsResult {
 export type SettingGetter = (key: string) => unknown;
 
 // True when the authority of a `ws://` or `wss://` URL has a port, including an empty one (`host:`)
-// and the scheme's default port, which `URL` drops.
+// and the scheme's default port, which `URL` drops. Like `URL`, it ends the authority at a
+// backslash.
 function authorityHasPort(url: string): boolean {
   const afterScheme = url.slice(url.indexOf('://') + 3);
-  const authority = afterScheme.split(/[/?#]/, 1)[0] ?? '';
+  const authority = afterScheme.split(/[/?#\\]/, 1)[0] ?? '';
   const host = authority.slice(authority.lastIndexOf('@') + 1);
   if (host.startsWith('[')) {
     const end = host.indexOf(']');
