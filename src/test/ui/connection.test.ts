@@ -331,9 +331,11 @@ suite('Connection manager', () => {
       const h = harness({ ...manualSettings(server), [AHP_SETTINGS.url]: 'ws://host:8080/ahp' });
       await h.manager.connect();
       assert.strictEqual(h.manager.isConnected, false);
-      assert.deepStrictEqual(h.ui.errors, [
+      const expected = [
         `The setting ${AHP_SETTINGS.url} contains a port. Set the port in ${AHP_SETTINGS.port} instead.`,
-      ]);
+      ];
+      assert.deepStrictEqual(h.ui.errors, expected);
+      assert.deepStrictEqual(h.logs, expected);
     });
 
     test('says a connection token is required when none was sent', async () => {

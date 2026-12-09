@@ -543,7 +543,9 @@ export class ConnectionManager {
   private async resolveTarget(): Promise<ConnectTarget | undefined> {
     const { settings, problems } = readAhpSettings(this.options.getSetting);
     for (const problem of problems) {
-      this.options.ui.showError(settingProblemMessage(problem));
+      const message = settingProblemMessage(problem);
+      this.options.log.error(message);
+      this.options.ui.showError(message);
     }
     if (!settings) {
       return undefined;
