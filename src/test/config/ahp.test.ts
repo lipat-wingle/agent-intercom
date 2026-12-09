@@ -75,7 +75,8 @@ suite('AHP settings', () => {
   });
 
   test('reports a URL that cannot be parsed in the manual mode', () => {
-    for (const url of ['ws://', 'ws://host name/', 42]) {
+    // `ws` refuses a URL with a fragment.
+    for (const url of ['ws://', 'ws://host name/', 'ws://host/#a', 42]) {
       assert.deepStrictEqual(
         manual(url, 8080),
         { settings: undefined, problems: [{ setting: AHP_SETTINGS.url, kind: 'invalidUrl' }] },

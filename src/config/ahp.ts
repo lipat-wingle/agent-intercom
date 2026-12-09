@@ -59,9 +59,14 @@ function readUrl(value: unknown): { url: string } | { problem: AhpSettingProblem
   if (!/^wss?:\/\//i.test(value)) {
     return problem('unsupportedScheme');
   }
+  let parsed: URL;
   try {
-    new URL(value);
+    parsed = new URL(value);
   } catch {
+    return problem('invalidUrl');
+  }
+  // `ws` refuses a URL with a fragment.
+  if (parsed.hash !== '') {
     return problem('invalidUrl');
   }
   return authorityHasPort(value) ? problem('urlContainsPort') : { url: value };
