@@ -15,6 +15,7 @@
   "Create Channel": "チャンネルを作成",
   "Select an agent": "エージェントを選択してください",
   "Could not create the channel: {0}": "チャンネルを作成できませんでした: {0}",
+  "The channel was created but could not be opened: {0}. Run Resume Channel to open it.": "チャンネルは作成されましたが、開けませんでした: {0}。「チャンネルを再開」を実行して開いてください。",
   "Could not list the channels: {0}": "チャンネルの一覧を取得できませんでした: {0}",
   "There is no channel to resume.": "再開できるチャンネルがありません。",
   "Resume Channel": "チャンネルを再開",

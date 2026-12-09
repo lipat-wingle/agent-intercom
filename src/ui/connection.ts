@@ -276,11 +276,23 @@ export class ConnectionManager {
         workingDirectories,
         config: SESSION_CONFIG,
       });
-      ({ defaultChat } = await connection.client.subscribeSession(resource));
     } catch (error) {
       this.reportRequestFailure(
         connection,
         vscode.l10n.t('Could not create the channel: {0}', (error as Error).message),
+      );
+      return;
+    }
+    // The channel stays on the agent host, so the user can resume it.
+    try {
+      ({ defaultChat } = await connection.client.subscribeSession(resource));
+    } catch (error) {
+      this.reportRequestFailure(
+        connection,
+        vscode.l10n.t(
+          'The channel was created but could not be opened: {0}. Run Resume Channel to open it.',
+          (error as Error).message,
+        ),
       );
       return;
     }

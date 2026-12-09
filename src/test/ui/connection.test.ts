@@ -566,6 +566,27 @@ suite('Connection manager', () => {
       assert.strictEqual(h.controller.isReady, false);
     });
 
+    test('says the channel can be resumed when it was created but could not be opened', async () => {
+      const { server, h } = await connected({
+        handlers: {
+          subscribe: (params) => {
+            const { channel } = params as { channel: string };
+            return channel === 'ahp-root://'
+              ? { result: { snapshot: { resource: channel, state: FAKE_ROOT_STATE } } }
+              : { error: { code: -32000, message: 'busy' } };
+          },
+        },
+      });
+      h.ui.pickAnswers.push(pickLabel('Claude'));
+      h.ui.inputAnswers.push(keepValue);
+      await h.manager.createChannel();
+      assert.strictEqual(receivedMethod(server, 'createSession').length, 1);
+      assert.deepStrictEqual(h.ui.errors, [
+        'The channel was created but could not be opened: busy. Run Resume Channel to open it.',
+      ]);
+      assert.strictEqual(h.controller.isReady, false);
+    });
+
     test('resumes the channel chosen from listSessions', async () => {
       const { server, h } = await connected();
       h.ui.pickAnswers.push(pickLabel('First'));
