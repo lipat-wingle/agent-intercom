@@ -477,6 +477,28 @@ suite('Connection manager', () => {
       assert.strictEqual(h.controller.isReady, true);
     });
 
+    test('accepts a default directory that is not valid input', async () => {
+      const { server, h } = await connected({
+        handlers: {
+          initialize: () => ({
+            result: { protocolVersion: '1.2.0', defaultDirectory: 'vscode-vfs:/a;b' },
+          }),
+        },
+      });
+      h.ui.pickAnswers.push(pickLabel('Claude'));
+      h.ui.inputAnswers.push((options) => {
+        assert.strictEqual(options.validateInput?.(` ${options.value ?? ''} `), undefined);
+        return options.value;
+      });
+      await h.manager.createChannel();
+      assert.deepStrictEqual(h.ui.errors, []);
+      const [create] = receivedMethod(server, 'createSession');
+      assert.deepStrictEqual(
+        (create?.params as { workingDirectories: string[] }).workingDirectories,
+        ['vscode-vfs:/a;b'],
+      );
+    });
+
     test('asks for a directory when the server reports no default directory', async () => {
       const { server, h } = await connected({
         handlers: { initialize: () => ({ result: { protocolVersion: '1.2.0' } }) },

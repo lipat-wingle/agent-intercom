@@ -401,8 +401,9 @@ export class ConnectionManager {
       ),
       value: defaultValue,
       ignoreFocusOut: true,
+      // The default directory is used as it is, even when it does not read as input.
       validateInput: (input) =>
-        parseWorkingDirectories(input)
+        (defaultDirectory && input.trim() === defaultValue) || parseWorkingDirectories(input)
           ? undefined
           : vscode.l10n.t('Enter one or more absolute paths or URIs separated by semicolons (;).'),
     });
