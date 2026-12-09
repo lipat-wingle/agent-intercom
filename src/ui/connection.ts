@@ -155,6 +155,7 @@ export class ConnectionManager {
   private connection: Connection | undefined;
   private attached: AttachedChannel | undefined;
   private queue: Promise<unknown> = Promise.resolve();
+  private disposed = false;
 
   constructor(private readonly options: ConnectionManagerOptions) {}
 
@@ -222,6 +223,7 @@ export class ConnectionManager {
   }
 
   dispose(): void {
+    this.disposed = true;
     const connection = this.connection;
     this.clearConnection();
     connection?.client.close();
@@ -437,7 +439,7 @@ export class ConnectionManager {
 
   private async openConnection(): Promise<Connection | undefined> {
     const target = await this.resolveTarget();
-    if (!target) {
+    if (!target || this.disposed) {
       return undefined;
     }
     const connect = this.options.connect ?? ((options) => AhpClient.connect(options));
@@ -450,6 +452,10 @@ export class ConnectionManager {
       });
     } catch (error) {
       this.reportConnectionFailure(error, target.connectionToken);
+      return undefined;
+    }
+    if (this.disposed) {
+      client.close();
       return undefined;
     }
     // Listens before subscribing: an action that comes with the snapshot is delivered before
@@ -468,6 +474,10 @@ export class ConnectionManager {
       return undefined;
     }
     early.dispose();
+    if (this.disposed) {
+      client.close();
+      return undefined;
+    }
     const connection: Connection = { client, agents: changedAgents ?? agents };
     this.connection = connection;
     client.onNotification(({ method, params }) => {

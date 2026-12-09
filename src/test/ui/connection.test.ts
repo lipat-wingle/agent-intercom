@@ -129,7 +129,11 @@ suite('Connection manager', () => {
     );
   }
 
-  function harness(settings: Record<string, unknown> = {}): Harness {
+  function harness(
+    settings: Record<string, unknown> = {},
+    connect: typeof AhpClient.connect = (options) =>
+      AhpClient.connect({ ...options, handshakeTimeoutMs: 2000 }),
+  ): Harness {
     const controller = new ConversationController();
     const changes: ConversationChange[] = [];
     controller.onDidChange((change) => changes.push(change));
@@ -145,7 +149,7 @@ suite('Connection manager', () => {
       getSetting: (key) => settings[key],
       discoverLocalHosts: () => discoverLocalAgentHosts([userDataPath]),
       setContext: (key, value) => context.set(key, value),
-      connect: (options) => AhpClient.connect({ ...options, handshakeTimeoutMs: 2000 }),
+      connect,
     });
     managers.push(manager);
     return { manager, controller, ui, logs, tokens, settings, context, changes };
@@ -351,6 +355,27 @@ suite('Connection manager', () => {
       assert.strictEqual(h.ui.errors.length, 1);
       assert.match(h.ui.errors[0]!, /initialize handshake failed: unsupported version/);
     });
+  });
+
+  test('closes a connection that opens after the manager was disposed', async () => {
+    const server = await startServer();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let opened: AhpClient | undefined;
+    const h = harness(manualSettings(server), async (options) => {
+      opened = await AhpClient.connect({ ...options, handshakeTimeoutMs: 2000 });
+      await gate;
+      return opened;
+    });
+    const connecting = h.manager.connect();
+    await until(() => opened !== undefined);
+    h.manager.dispose();
+    release();
+    await connecting;
+    assert.strictEqual(h.manager.isConnected, false);
+    assert.strictEqual(opened?.isOpen, false);
+    assert.notStrictEqual(h.context.get(CONNECTED_CONTEXT_KEY), true);
+    assert.deepStrictEqual(h.ui.infos, []);
   });
 
   suite('connection tokens', () => {
