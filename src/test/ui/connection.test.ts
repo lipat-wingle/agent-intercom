@@ -424,6 +424,22 @@ suite('Connection manager', () => {
       assert.strictEqual(h.tokens.value, undefined);
     });
 
+    test('shows and logs a failure to save or clear the token', async () => {
+      const h = harness();
+      h.tokens.store = () => Promise.reject(new Error('no keyring'));
+      h.tokens.delete = () => Promise.reject(new Error('no keyring'));
+      h.ui.inputAnswers.push(() => 'token');
+      await h.manager.setConnectionToken();
+      await h.manager.clearConnectionToken();
+      const expected = [
+        'Could not save the connection token: no keyring',
+        'Could not clear the connection token: no keyring',
+      ];
+      assert.deepStrictEqual(h.ui.errors, expected);
+      assert.deepStrictEqual(h.logs, expected);
+      assert.deepStrictEqual(h.ui.infos, []);
+    });
+
     test('sends no token after it is cleared', async () => {
       const server = await startServer();
       const h = harness(manualSettings(server));

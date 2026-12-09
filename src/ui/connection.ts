@@ -213,13 +213,32 @@ export class ConnectionManager {
     if (token === undefined || token.trim() === '') {
       return;
     }
-    await this.options.tokens.store(token.trim());
+    try {
+      await this.options.tokens.store(token.trim());
+    } catch (error) {
+      this.reportTokenFailure(
+        vscode.l10n.t('Could not save the connection token: {0}', (error as Error).message),
+      );
+      return;
+    }
     void this.options.ui.showInfo(vscode.l10n.t('The connection token was saved.'));
   }
 
   async clearConnectionToken(): Promise<void> {
-    await this.options.tokens.delete();
+    try {
+      await this.options.tokens.delete();
+    } catch (error) {
+      this.reportTokenFailure(
+        vscode.l10n.t('Could not clear the connection token: {0}', (error as Error).message),
+      );
+      return;
+    }
     void this.options.ui.showInfo(vscode.l10n.t('The connection token was cleared.'));
+  }
+
+  private reportTokenFailure(message: string): void {
+    this.options.log.error(message);
+    this.options.ui.showError(message);
   }
 
   dispose(): void {
