@@ -363,8 +363,9 @@ export class ConnectionManager {
     );
     const picked = await this.options.ui.pick(
       sessions.map((session) => {
+        const modified = session.modifiedAt ? new Date(session.modifiedAt) : undefined;
         const details = [
-          ...(session.modifiedAt ? [new Date(session.modifiedAt).toLocaleString()] : []),
+          ...(modified && !Number.isNaN(modified.getTime()) ? [modified.toLocaleString()] : []),
           ...(session.workingDirectories ?? []).map(displayDirectory),
         ];
         return {

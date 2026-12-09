@@ -677,6 +677,29 @@ suite('Connection manager', () => {
       assert.deepStrictEqual(subscribed, ['ahp-root://', 'ahp-session:/1']);
     });
 
+    test('leaves out a modification time that is not a date', async () => {
+      const { h } = await connected({
+        handlers: {
+          listSessions: () => ({
+            result: {
+              items: [
+                {
+                  resource: 'ahp-session:/1',
+                  provider: 'claude',
+                  title: 'First',
+                  modifiedAt: 'yesterday',
+                  workingDirectories: ['file:///home/user'],
+                },
+              ],
+            },
+          }),
+        },
+      });
+      h.ui.pickAnswers.push(() => undefined);
+      await h.manager.resumeChannel();
+      assert.strictEqual(h.ui.picked[0]?.[0]?.detail, '/home/user');
+    });
+
     test('offers to create a channel when there is nothing to resume', async () => {
       const { server, h } = await connected({
         handlers: { listSessions: () => ({ result: { items: [] } }) },
