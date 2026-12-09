@@ -1,4 +1,17 @@
 {
   "displayName": "Agent Intercom",
-  "description": "Operate AI agents over Agent Host Protocol with voice interaction"
+  "description": "Operate AI agents over Agent Host Protocol with voice interaction",
+  "category": "Agent Intercom",
+  "command.connect": "Connect to Agent Host",
+  "command.createChannel": "Create Channel",
+  "command.resumeChannel": "Resume Channel",
+  "command.disconnect": "Disconnect",
+  "command.setConnectionToken": "Set Connection Token",
+  "command.clearConnectionToken": "Clear Connection Token",
+  "config.ahp.connectionMode": "How to find the agent host to connect to.",
+  "config.ahp.connectionMode.local": "Connect to the agent host that VS Code runs in the same environment, found through VS Code's local endpoint registry. No connection details are needed.",
+  "config.ahp.connectionMode.manual": "Connect to the agent host at `#agentIntercom.ahp.url#` and `#agentIntercom.ahp.port#`, sending the connection token set with the **Set Connection Token** command.",
+  "config.ahp.url": "The agent host URL for the `manual` connection mode. It starts with `ws://` or `wss://` and does not contain a port, which belongs in `#agentIntercom.ahp.port#`. Not used in the `local` mode.",
+  "config.ahp.url.patternError": "The URL must start with ws:// or wss://.",
+  "config.ahp.port": "The agent host port for the `manual` connection mode. Not used in the `local` mode."
 }

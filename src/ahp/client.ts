@@ -3,14 +3,17 @@ import * as http from 'node:http';
 import * as net from 'node:net';
 import WebSocket from 'ws';
 import {
+  type CreateSessionParams,
   type InitializeResult,
   type RootState,
   ROOT_RESOURCE,
+  type SessionState,
   type SessionSummary,
   SUPPORTED_PROTOCOL_VERSIONS,
   parseInitializeResult,
   parseListSessionsResult,
   parseRootState,
+  parseSessionState,
   parseSubscribeSnapshot,
 } from './protocol';
 
@@ -27,7 +30,7 @@ export interface AhpConnectOptions {
   readonly clientInfo?: { readonly name: string; readonly version?: string };
   readonly handshakeTimeoutMs?: number;
   readonly initializeTimeoutMs?: number;
-  // For `subscribeRoot` and `listSessions`.
+  // For `subscribeRoot`, `listSessions`, `createSession`, and `subscribeSession`.
   readonly requestTimeoutMs?: number;
 }
 
@@ -274,6 +277,24 @@ export class AhpClient {
       throw new AhpRequestError('The listSessions result has an unknown format.');
     }
     return sessions;
+  }
+
+  // Creates a session. It stays `creating` until its first message, so this does not wait for
+  // `session/ready`.
+  async createSession(params: CreateSessionParams): Promise<void> {
+    await this.sendRequest('createSession', params, this.requestTimeoutMs);
+  }
+
+  // Subscribes to a session and returns the state of its snapshot.
+  async subscribeSession(resource: string): Promise<SessionState> {
+    const snapshot = parseSubscribeSnapshot(
+      await this.sendRequest('subscribe', { channel: resource }, this.requestTimeoutMs),
+    );
+    const state = snapshot && parseSessionState(snapshot.state);
+    if (!state) {
+      throw new AhpRequestError('The session subscription result has an unknown format.');
+    }
+    return state;
   }
 
   onNotification(listener: (notification: AhpNotification) => void): Disposable {

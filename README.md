@@ -1,5 +1,22 @@
 # agent-intercom
 
+## Settings
+
+| Setting                            | Default          | Description                                                                                                                                                                                                                 |
+| ---------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agentIntercom.ahp.connectionMode` | `local`          | `local` connects to the agent host that VS Code runs in the same environment, found through VS Code's local endpoint registry. `manual` connects to the agent host at `agentIntercom.ahp.url` and `agentIntercom.ahp.port`. |
+| `agentIntercom.ahp.url`            | `ws://localhost` | The agent host URL for the `manual` mode. It starts with `ws://` or `wss://` and contains no port. Not used in the `local` mode.                                                                                            |
+| `agentIntercom.ahp.port`           | `8080`           | The agent host port for the `manual` mode, from 1 to 65535. Not used in the `local` mode.                                                                                                                                   |
+
+The `manual` mode sends the connection token set with **Agent Intercom: Set Connection Token**, which keeps it in VS Code's secret storage, not in the settings. **Agent Intercom: Clear Connection Token** removes it.
+
+## Commands
+
+- **Agent Intercom: Connect to Agent Host** connects in the selected connection mode. In the `local` mode it asks which agent host to use when several are running.
+- **Agent Intercom: Create Channel** asks for an agent and the working directories, which default to the agent host's default directory, and creates a channel. It connects first when not connected.
+- **Agent Intercom: Resume Channel** attaches to a channel the agent host lists. It connects first when not connected.
+- **Agent Intercom: Disconnect** closes the connection.
+
 ## Development
 
 The dev container starts a [VOICEVOX engine](https://github.com/VOICEVOX/voicevox_engine) next to the workspace. It answers at `http://localhost:50021` from inside the container, for example `curl http://localhost:50021/version`. The first build downloads an image of about 2 GB.

@@ -12,7 +12,7 @@ export interface FakeAhpServerOptions {
   readonly pingIntervalMs?: number;
   readonly pingTimeoutMs?: number;
   // Answers each request method with this result or error. Defaults cover `initialize`,
-  // `subscribe`, and `listSessions`.
+  // `subscribe`, `listSessions`, `createSession`, and `disposeSession`.
   readonly handlers?: Readonly<Record<string, (params: unknown) => FakeAnswer>>;
   // Sent right after the upgrade, so it reaches the client together with the HTTP 101 response.
   readonly onConnect?: unknown;
@@ -31,6 +31,18 @@ export const FAKE_ROOT_STATE = {
   activeSessions: 0,
 };
 
+// The state of any session other than the root, as the VS Code agent host reports a new session.
+export function fakeSessionState(channel: string): unknown {
+  const chat = `ahp-chat:/${channel.slice(channel.lastIndexOf('/') + 1)}`;
+  return {
+    provider: 'claude',
+    title: '',
+    lifecycle: 'creating',
+    chats: [{ resource: chat, title: '' }],
+    defaultChat: chat,
+  };
+}
+
 const DEFAULT_HANDLERS: Record<string, (params: unknown) => FakeAnswer> = {
   initialize: () => ({
     result: {
@@ -41,11 +53,19 @@ const DEFAULT_HANDLERS: Record<string, (params: unknown) => FakeAnswer> = {
       defaultDirectory: 'file:///home/user',
     },
   }),
-  subscribe: (params) => ({
-    result: {
-      snapshot: { resource: (params as { channel: string }).channel, state: FAKE_ROOT_STATE },
-    },
-  }),
+  subscribe: (params) => {
+    const { channel } = params as { channel: string };
+    return {
+      result: {
+        snapshot: {
+          resource: channel,
+          state: channel === 'ahp-root://' ? FAKE_ROOT_STATE : fakeSessionState(channel),
+        },
+      },
+    };
+  },
+  createSession: () => ({ result: null }),
+  disposeSession: () => ({ result: null }),
   listSessions: () => ({
     result: {
       items: [

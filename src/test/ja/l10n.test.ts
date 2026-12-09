@@ -38,7 +38,36 @@ suite('Localization (ja)', () => {
   test('translates the manifest of agent-intercom', () => {
     const extension = vscode.extensions.getExtension('lipatworks.agent-intercom');
     assert.ok(extension, 'extension not found');
-    assert.strictEqual(extension.packageJSON.description, nls(extension)['description']);
+    const ja = nls(extension);
+    assert.strictEqual(extension.packageJSON.description, ja['description']);
+    const commands = extension.packageJSON.contributes.commands as {
+      command: string;
+      title: LocalizedText;
+    }[];
+    for (const command of commands) {
+      const key = `command.${command.command.slice('agentIntercom.'.length)}`;
+      assert.strictEqual(text(command.title), ja[key], key);
+    }
+    const properties = extension.packageJSON.contributes.configuration.properties as Record<
+      string,
+      { markdownDescription: LocalizedText }
+    >;
+    for (const [name, property] of Object.entries(properties)) {
+      const key = `config.${name.slice('agentIntercom.'.length)}`;
+      assert.strictEqual(text(property.markdownDescription), ja[key], key);
+    }
+  });
+
+  test('translates runtime strings of agent-intercom', async () => {
+    await vscode.extensions.getExtension('lipatworks.agent-intercom')?.activate();
+    assert.strictEqual(
+      vscode.l10n.t('Connected to the agent host.'),
+      'エージェントホストに接続しました。',
+    );
+    assert.strictEqual(
+      vscode.l10n.t('Could not connect to the agent host: {0}', 'x'),
+      'エージェントホストに接続できませんでした: x',
+    );
   });
 
   test('translates the manifest of agent-intercom-audio', () => {
