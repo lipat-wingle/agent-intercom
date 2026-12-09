@@ -102,6 +102,11 @@ function settingProblemMessage(problem: AhpSettingProblem): string {
         problem.setting,
         AHP_SETTINGS.port,
       );
+    case 'urlContainsToken':
+      return vscode.l10n.t(
+        'The setting {0} contains a connection token. Set the token with Set Connection Token instead.',
+        problem.setting,
+      );
     case 'invalidPort':
       return vscode.l10n.t('The setting {0} must be an integer from 1 to 65535.', problem.setting);
   }

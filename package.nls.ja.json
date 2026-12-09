@@ -11,7 +11,7 @@
   "config.ahp.connectionMode": "接続先のエージェントホストの見つけ方です。",
   "config.ahp.connectionMode.local": "VS Code が同じ環境で実行しているエージェントホストに、VS Code のローカルエンドポイントレジストリを通じて接続します。接続情報の入力は不要です。",
   "config.ahp.connectionMode.manual": "`#agentIntercom.ahp.url#` と `#agentIntercom.ahp.port#` のエージェントホストに接続し、**接続トークンを設定** コマンドで設定した接続トークンを送ります。",
-  "config.ahp.url": "`manual` 接続モードで使うエージェントホストの URL です。`ws://` または `wss://` で始まり、ポートを含めません。ポートは `#agentIntercom.ahp.port#` に設定します。`local` モードでは使いません。",
+  "config.ahp.url": "`manual` 接続モードで使うエージェントホストの URL です。`ws://` または `wss://` で始まり、ポートを含めません。ポートは `#agentIntercom.ahp.port#` に設定します。接続トークン（`tkn`）も含めず、「接続トークンを設定」コマンドで保存します。`local` モードでは使いません。",
   "config.ahp.url.patternError": "URL は ws:// または wss:// で始めてください。",
   "config.ahp.port": "`manual` 接続モードで使うエージェントホストのポートです。`local` モードでは使いません。"
 }

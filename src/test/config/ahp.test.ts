@@ -102,6 +102,19 @@ suite('AHP settings', () => {
     }
   });
 
+  test('reports a URL containing a connection token in the manual mode', () => {
+    for (const url of ['ws://host/?tkn=secret', 'ws://host/ahp?a=1&tkn=']) {
+      assert.deepStrictEqual(
+        manual(url, 8080),
+        {
+          settings: undefined,
+          problems: [{ setting: AHP_SETTINGS.url, kind: 'urlContainsToken' }],
+        },
+        url,
+      );
+    }
+  });
+
   test('reports AHP port 70000 and other invalid ports in the manual mode', () => {
     for (const port of [70000, 0, -1, 80.5, '8080', undefined]) {
       assert.deepStrictEqual(

@@ -20,7 +20,7 @@ export type AhpSettingProblem =
   | { readonly setting: typeof AHP_SETTINGS.connectionMode; readonly kind: 'invalidValue' }
   | {
       readonly setting: typeof AHP_SETTINGS.url;
-      readonly kind: 'invalidUrl' | 'unsupportedScheme' | 'urlContainsPort';
+      readonly kind: 'invalidUrl' | 'unsupportedScheme' | 'urlContainsPort' | 'urlContainsToken';
     }
   | { readonly setting: typeof AHP_SETTINGS.port; readonly kind: 'invalidPort' };
 
@@ -50,7 +50,9 @@ function authorityHasPort(url: string): boolean {
 }
 
 function readUrl(value: unknown): { url: string } | { problem: AhpSettingProblem } {
-  const problem = (kind: 'invalidUrl' | 'unsupportedScheme' | 'urlContainsPort') => ({
+  const problem = (
+    kind: 'invalidUrl' | 'unsupportedScheme' | 'urlContainsPort' | 'urlContainsToken',
+  ) => ({
     problem: { setting: AHP_SETTINGS.url, kind } as const,
   });
   if (typeof value !== 'string') {
@@ -69,7 +71,11 @@ function readUrl(value: unknown): { url: string } | { problem: AhpSettingProblem
   if (parsed.hash !== '') {
     return problem('invalidUrl');
   }
-  return authorityHasPort(value) ? problem('urlContainsPort') : { url: value };
+  if (authorityHasPort(value)) {
+    return problem('urlContainsPort');
+  }
+  // The connection token belongs in secret storage, not in the settings.
+  return parsed.searchParams.has('tkn') ? problem('urlContainsToken') : { url: value };
 }
 
 function isPort(value: unknown): value is number {
