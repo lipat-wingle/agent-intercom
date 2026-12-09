@@ -1,5 +1,5 @@
 import * as http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type { AddressInfo, Socket } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 
 export interface FakeAhpServerOptions {
@@ -16,6 +16,9 @@ export interface FakeAhpServerOptions {
   readonly handlers?: Readonly<Record<string, (params: unknown) => FakeAnswer>>;
   // Sent right after the upgrade, so it reaches the client together with the HTTP 101 response.
   readonly onConnect?: unknown;
+  // Returns a message to send right after the response to a request, in the same TCP write, or
+  // undefined to send none.
+  readonly afterResponse?: (method: string, params: unknown) => unknown;
 }
 
 export type FakeAnswer = { result: unknown } | { error: { code: number; message: string } };
@@ -122,7 +125,17 @@ export class FakeAhpServer {
         if (message.id === undefined || !handler) {
           return;
         }
-        socket.send(JSON.stringify({ jsonrpc: '2.0', id: message.id, ...handler(message.params) }));
+        const response = { jsonrpc: '2.0', id: message.id, ...handler(message.params) };
+        const after = options.afterResponse?.(message.method, message.params);
+        if (after === undefined) {
+          socket.send(JSON.stringify(response));
+          return;
+        }
+        const tcp = (socket as unknown as { _socket: Socket })._socket;
+        tcp.cork();
+        socket.send(JSON.stringify(response));
+        socket.send(JSON.stringify(after));
+        process.nextTick(() => tcp.uncork());
       });
       if (options.onConnect !== undefined) {
         socket.send(JSON.stringify(options.onConnect));

@@ -440,6 +440,13 @@ export class ConnectionManager {
       this.reportConnectionFailure(error, target.connectionToken);
       return undefined;
     }
+    // Listens before subscribing: an action that comes with the snapshot is delivered before
+    // `subscribeRoot` returns. The root sends no action before the subscription, so every action
+    // received is newer than the snapshot.
+    let changedAgents: readonly AgentInfo[] | undefined;
+    const early = client.onNotification(({ method, params }) => {
+      changedAgents = parseRootAgentsChanged(method, params) ?? changedAgents;
+    });
     let agents: readonly AgentInfo[];
     try {
       ({ agents } = await client.subscribeRoot());
@@ -448,7 +455,8 @@ export class ConnectionManager {
       this.reportConnectionFailure(error, target.connectionToken);
       return undefined;
     }
-    const connection: Connection = { client, agents };
+    early.dispose();
+    const connection: Connection = { client, agents: changedAgents ?? agents };
     this.connection = connection;
     client.onNotification(({ method, params }) => {
       const changed = parseRootAgentsChanged(method, params);

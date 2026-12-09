@@ -518,6 +518,34 @@ suite('Connection manager', () => {
       assert.strictEqual((create?.params as { provider: string }).provider, 'codex');
     });
 
+    test('keeps a root/agentsChanged action that arrives with the root snapshot', async () => {
+      const { server, h } = await connected({
+        afterResponse: (method, params) =>
+          method === 'subscribe' && (params as { channel: string }).channel === 'ahp-root://'
+            ? {
+                jsonrpc: '2.0',
+                method: 'action',
+                params: {
+                  channel: 'ahp-root://',
+                  action: {
+                    type: 'root/agentsChanged',
+                    agents: [{ provider: 'codex', displayName: 'Codex', models: [] }],
+                  },
+                },
+              }
+            : undefined,
+      });
+      h.ui.pickAnswers.push(pickLabel('Codex'));
+      h.ui.inputAnswers.push(keepValue);
+      await h.manager.createChannel();
+      assert.deepStrictEqual(
+        h.ui.picked[0]?.map((item) => item.label),
+        ['Codex'],
+      );
+      const [create] = receivedMethod(server, 'createSession');
+      assert.strictEqual((create?.params as { provider: string }).provider, 'codex');
+    });
+
     test('creates nothing when the agent choice is cancelled', async () => {
       const { server, h } = await connected();
       h.ui.pickAnswers.push(() => undefined);
