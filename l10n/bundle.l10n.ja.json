@@ -31,5 +31,6 @@
   "Connect to Agent Host": "エージェントホストに接続",
   "Select a local agent host": "ローカルのエージェントホストを選択してください",
   "The agent host rejected the connection token.": "エージェントホストが接続トークンを拒否しました。",
+  "The agent host requires a connection token. In the manual mode, set it with Set Connection Token.": "エージェントホストは接続トークンを必要としています。manual モードでは「接続トークンを設定」で設定してください。",
   "Could not connect to the agent host: {0}": "エージェントホストに接続できませんでした: {0}"
 }

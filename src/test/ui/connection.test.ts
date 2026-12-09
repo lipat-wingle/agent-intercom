@@ -319,6 +319,16 @@ suite('Connection manager', () => {
       ]);
     });
 
+    test('says a connection token is required when none was sent', async () => {
+      const server = await startServer({ token: MANUAL_TOKEN });
+      const h = harness(manualSettings(server));
+      await h.manager.connect();
+      assert.strictEqual(h.manager.isConnected, false);
+      assert.deepStrictEqual(h.ui.errors, [
+        'The agent host requires a connection token. In the manual mode, set it with Set Connection Token.',
+      ]);
+    });
+
     test('says the connection token was rejected', async () => {
       const server = await startServer({ token: MANUAL_TOKEN });
       const h = harness(manualSettings(server));

@@ -564,6 +564,15 @@ export class ConnectionManager {
   }
 
   private reportConnectionFailure(error: unknown, token: string | undefined): void {
+    if (error instanceof AhpConnectionError && error.kind === 'tokenRejected' && !token) {
+      this.options.log.error('The agent host requires a connection token, and none was sent.');
+      this.options.ui.showError(
+        vscode.l10n.t(
+          'The agent host requires a connection token. In the manual mode, set it with Set Connection Token.',
+        ),
+      );
+      return;
+    }
     if (error instanceof AhpConnectionError && error.kind === 'tokenRejected') {
       this.options.log.error('The agent host rejected the connection token.');
       this.options.ui.showError(vscode.l10n.t('The agent host rejected the connection token.'));
