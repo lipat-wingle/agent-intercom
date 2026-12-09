@@ -59,6 +59,7 @@
       "title": "%displayName%",
       "properties": {
         "agentIntercom.ahp.connectionMode": {
+          "scope": "machine",
           "type": "string",
           "enum": [
             "local",
@@ -73,6 +74,7 @@
           "order": 0
         },
         "agentIntercom.ahp.url": {
+          "scope": "machine",
           "type": "string",
           "default": "ws://localhost",
           "pattern": "^[wW][sS][sS]?://",
@@ -81,6 +83,7 @@
           "order": 1
         },
         "agentIntercom.ahp.port": {
+          "scope": "machine",
           "type": "integer",
           "minimum": 1,
           "maximum": 65535,
