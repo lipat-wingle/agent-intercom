@@ -12,7 +12,7 @@ export interface FakeAhpServerOptions {
   readonly pingIntervalMs?: number;
   readonly pingTimeoutMs?: number;
   // Answers each request method with this result or error. Defaults cover `initialize`,
-  // `subscribe`, `listSessions`, `createSession`, and `disposeSession`.
+  // `subscribe`, `listSessions`, and `createSession`.
   readonly handlers?: Readonly<Record<string, (params: unknown) => FakeAnswer>>;
   // Sent right after the upgrade, so it reaches the client together with the HTTP 101 response.
   readonly onConnect?: unknown;
@@ -68,7 +68,6 @@ const DEFAULT_HANDLERS: Record<string, (params: unknown) => FakeAnswer> = {
     };
   },
   createSession: () => ({ result: null }),
-  disposeSession: () => ({ result: null }),
   listSessions: () => ({
     result: {
       items: [
