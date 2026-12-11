@@ -557,6 +557,30 @@ suite('Connection manager', () => {
     assert.deepStrictEqual(h.ui.infos, []);
   });
 
+  test('stops the AHP connection test without subscribing when the manager was disposed', async () => {
+    const server = await startServer({
+      handlers: { subscribe: () => ({ error: { code: -32000, message: 'root unavailable' } }) },
+    });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let opened: AhpClient | undefined;
+    const h = harness(manualSettings(server), async (options) => {
+      opened = await AhpClient.connect({ ...options, handshakeTimeoutMs: 2000 });
+      await gate;
+      return opened;
+    });
+    const testing = h.manager.testConnection();
+    await until(() => opened !== undefined);
+    h.manager.dispose();
+    release();
+    await testing;
+    assert.strictEqual(opened?.isOpen, false);
+    assert.strictEqual(receivedMethod(server, 'subscribe').length, 0);
+    assert.deepStrictEqual(h.ui.errors, []);
+    assert.deepStrictEqual(h.ui.infos, []);
+    assert.deepStrictEqual(h.logs, []);
+  });
+
   suite('connection tokens', () => {
     test('stores the entered token and sends it on manual connections', async () => {
       const server = await startServer({ token: MANUAL_TOKEN });

@@ -218,9 +218,16 @@ export class ConnectionManager {
       let client: AhpClient | undefined;
       try {
         client = await this.openClient(target);
+        if (this.disposed) {
+          client.close();
+          return;
+        }
         await client.subscribeRoot();
       } catch (error) {
         client?.close();
+        if (this.disposed) {
+          return;
+        }
         const failure = describeConnectionFailure(error, target.connectionToken);
         this.options.log.error(`The AHP connection test failed: ${failure.log}`);
         this.options.ui.showError(
