@@ -31,7 +31,7 @@ The `manual` mode sends the connection token set with **Agent Intercom: Set Conn
 - **Agent Intercom: Create Channel** asks for an agent and the working directories, which default to the agent host's default directory, and creates a channel. It connects first when not connected.
 - **Agent Intercom: Resume Channel** attaches to a channel the agent host lists. It connects first when not connected.
 - **Agent Intercom: Disconnect** closes the connection.
-- **Agent Intercom: Test AHP Connection** connects in the selected connection mode, completes the handshake, and reports success or the failure reason. It creates no channel and leaves an open connection as it is.
+- **Agent Intercom: Test AHP Connection** connects in the selected connection mode, completes the handshake and the root subscription that Connect needs, and reports success or the failure reason. It creates no channel and leaves an open connection as it is.
 
 ## Development
 

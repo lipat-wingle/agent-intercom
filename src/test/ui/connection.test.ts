@@ -464,6 +464,20 @@ suite('Connection manager', () => {
       );
     });
 
+    test('reports the reason when the root subscription fails', async () => {
+      const server = await startServer({
+        handlers: { subscribe: () => ({ error: { code: -32000, message: 'root unavailable' } }) },
+      });
+      const h = harness(manualSettings(server));
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.infos, []);
+      assert.strictEqual(h.ui.errors.length, 1);
+      assert.match(h.ui.errors[0]!, /^The AHP connection test failed: .*root unavailable/);
+      assert.ok(h.logs.some((line) => line.startsWith('The AHP connection test failed: ')));
+      assert.strictEqual(h.manager.isConnected, false);
+      await until(() => server.connections.every((socket) => socket.readyState === socket.CLOSED));
+    });
+
     test('says the connection token was rejected without showing or logging it', async () => {
       const server = await startServer({ token: 'another-token' });
       await register(server.port, 'one', LOCAL_TOKEN);

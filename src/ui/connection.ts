@@ -206,18 +206,21 @@ export class ConnectionManager {
     });
   }
 
-  // Connects in the selected connection mode, completes the handshake, and closes the connection
-  // without creating a channel. An open connection is left as it is.
+  // Connects in the selected connection mode, completes the handshake, subscribes to the root as
+  // Connect does, and closes the connection without creating a channel. An open connection is left
+  // as it is.
   testConnection(): Promise<void> {
     return this.run(async () => {
       const target = await this.resolveTarget();
       if (!target || this.disposed) {
         return;
       }
-      let client: AhpClient;
+      let client: AhpClient | undefined;
       try {
         client = await this.openClient(target);
+        await client.subscribeRoot();
       } catch (error) {
+        client?.close();
         const failure = describeConnectionFailure(error, target.connectionToken);
         this.options.log.error(`The AHP connection test failed: ${failure.log}`);
         this.options.ui.showError(
