@@ -436,6 +436,7 @@ suite('Connection manager', () => {
       assert.strictEqual(h.manager.channel?.resource, 'ahp-session:/1');
       assert.strictEqual(h.controller.isReady, true);
       assert.strictEqual(server.connections[0]?.readyState, server.connections[0]?.OPEN);
+      await until(() => server.connections[1]?.readyState === server.connections[1]?.CLOSED);
     });
 
     test('reports the reason when the server is unreachable', async () => {
