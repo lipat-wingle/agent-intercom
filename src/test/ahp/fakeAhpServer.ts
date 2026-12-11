@@ -1,5 +1,5 @@
 import * as http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type { AddressInfo, Socket } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 
 export interface FakeAhpServerOptions {
@@ -12,10 +12,13 @@ export interface FakeAhpServerOptions {
   readonly pingIntervalMs?: number;
   readonly pingTimeoutMs?: number;
   // Answers each request method with this result or error. Defaults cover `initialize`,
-  // `subscribe`, and `listSessions`.
+  // `subscribe`, `listSessions`, and `createSession`.
   readonly handlers?: Readonly<Record<string, (params: unknown) => FakeAnswer>>;
   // Sent right after the upgrade, so it reaches the client together with the HTTP 101 response.
   readonly onConnect?: unknown;
+  // Returns a message to send right after the response to a request, in the same TCP write, or
+  // undefined to send none.
+  readonly afterResponse?: (method: string, params: unknown) => unknown;
 }
 
 export type FakeAnswer = { result: unknown } | { error: { code: number; message: string } };
@@ -31,6 +34,18 @@ export const FAKE_ROOT_STATE = {
   activeSessions: 0,
 };
 
+// The state of any session other than the root, as the VS Code agent host reports a new session.
+export function fakeSessionState(channel: string): unknown {
+  const chat = `ahp-chat:/${channel.slice(channel.lastIndexOf('/') + 1)}`;
+  return {
+    provider: 'claude',
+    title: '',
+    lifecycle: 'creating',
+    chats: [{ resource: chat, title: '' }],
+    defaultChat: chat,
+  };
+}
+
 const DEFAULT_HANDLERS: Record<string, (params: unknown) => FakeAnswer> = {
   initialize: () => ({
     result: {
@@ -41,11 +56,18 @@ const DEFAULT_HANDLERS: Record<string, (params: unknown) => FakeAnswer> = {
       defaultDirectory: 'file:///home/user',
     },
   }),
-  subscribe: (params) => ({
-    result: {
-      snapshot: { resource: (params as { channel: string }).channel, state: FAKE_ROOT_STATE },
-    },
-  }),
+  subscribe: (params) => {
+    const { channel } = params as { channel: string };
+    return {
+      result: {
+        snapshot: {
+          resource: channel,
+          state: channel === 'ahp-root://' ? FAKE_ROOT_STATE : fakeSessionState(channel),
+        },
+      },
+    };
+  },
+  createSession: () => ({ result: null }),
   listSessions: () => ({
     result: {
       items: [
@@ -102,7 +124,17 @@ export class FakeAhpServer {
         if (message.id === undefined || !handler) {
           return;
         }
-        socket.send(JSON.stringify({ jsonrpc: '2.0', id: message.id, ...handler(message.params) }));
+        const response = { jsonrpc: '2.0', id: message.id, ...handler(message.params) };
+        const after = options.afterResponse?.(message.method, message.params);
+        if (after === undefined) {
+          socket.send(JSON.stringify(response));
+          return;
+        }
+        const tcp = (socket as unknown as { _socket: Socket })._socket;
+        tcp.cork();
+        socket.send(JSON.stringify(response));
+        socket.send(JSON.stringify(after));
+        process.nextTick(() => tcp.uncork());
       });
       if (options.onConnect !== undefined) {
         socket.send(JSON.stringify(options.onConnect));

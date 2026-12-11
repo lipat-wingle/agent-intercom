@@ -69,6 +69,11 @@ The system SHALL let the user set and clear the connection token for the `manual
 - **WHEN** the user runs the clear-token command
 - **THEN** later `manual` connections send no token
 
+#### Scenario: URL contains a connection token
+
+- **WHEN** the connection mode is `manual` and the configured URL has a `tkn` query parameter
+- **THEN** the system refuses to connect and shows an error naming the URL setting, without showing its value, saying the token belongs in the set-token command
+
 #### Scenario: Local connection fails
 
 - **WHEN** a `local` connection to an endpoint with a connection token fails

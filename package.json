@@ -14,7 +14,86 @@
   "activationEvents": [
     "onStartupFinished"
   ],
-  "contributes": {},
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentIntercom.connect",
+        "title": "%command.connect%",
+        "category": "%category%"
+      },
+      {
+        "command": "agentIntercom.createChannel",
+        "title": "%command.createChannel%",
+        "category": "%category%"
+      },
+      {
+        "command": "agentIntercom.resumeChannel",
+        "title": "%command.resumeChannel%",
+        "category": "%category%"
+      },
+      {
+        "command": "agentIntercom.disconnect",
+        "title": "%command.disconnect%",
+        "category": "%category%"
+      },
+      {
+        "command": "agentIntercom.setConnectionToken",
+        "title": "%command.setConnectionToken%",
+        "category": "%category%"
+      },
+      {
+        "command": "agentIntercom.clearConnectionToken",
+        "title": "%command.clearConnectionToken%",
+        "category": "%category%"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "agentIntercom.disconnect",
+          "when": "agentIntercom.connected"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%displayName%",
+      "properties": {
+        "agentIntercom.ahp.connectionMode": {
+          "scope": "machine",
+          "type": "string",
+          "enum": [
+            "local",
+            "manual"
+          ],
+          "markdownEnumDescriptions": [
+            "%config.ahp.connectionMode.local%",
+            "%config.ahp.connectionMode.manual%"
+          ],
+          "default": "local",
+          "markdownDescription": "%config.ahp.connectionMode%",
+          "order": 0
+        },
+        "agentIntercom.ahp.url": {
+          "scope": "machine",
+          "type": "string",
+          "default": "ws://localhost",
+          "pattern": "^[wW][sS][sS]?://",
+          "patternErrorMessage": "%config.ahp.url.patternError%",
+          "markdownDescription": "%config.ahp.url%",
+          "order": 1
+        },
+        "agentIntercom.ahp.port": {
+          "scope": "machine",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 8080,
+          "markdownDescription": "%config.ahp.port%",
+          "order": 2
+        }
+      }
+    }
+  },
   "scripts": {
     "compile": "tsc -p ./ && npm run compile -w agent-intercom-audio",
     "watch": "tsc -b -w tsconfig.json agent-intercom-audio/tsconfig.json",

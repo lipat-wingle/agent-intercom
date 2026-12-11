@@ -3,6 +3,11 @@
 
 export const ROOT_RESOURCE = 'ahp-root://';
 
+// The client picks the resource of a session it creates.
+export function newSessionResource(id: string): string {
+  return `ahp-session:/${id}`;
+}
+
 // Offered in `initialize`, most preferred first.
 export const SUPPORTED_PROTOCOL_VERSIONS: readonly string[] = ['1.2.0'];
 
@@ -45,6 +50,23 @@ export interface SessionSummary {
   readonly modifiedAt?: string;
   readonly workingDirectories?: readonly string[];
   readonly defaultChat?: string;
+}
+
+export interface SessionState {
+  readonly provider: string;
+  readonly title?: string;
+  // `creating` until the first message is dispatched on the default chat.
+  readonly lifecycle?: string;
+  readonly defaultChat?: string;
+}
+
+export interface CreateSessionParams {
+  // The new session's resource, from `newSessionResource`.
+  readonly channel: string;
+  readonly provider: string;
+  // `file:` URIs.
+  readonly workingDirectories: readonly string[];
+  readonly config?: Readonly<Record<string, unknown>>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -159,4 +181,38 @@ export function parseSubscribeSnapshot(
     return undefined;
   }
   return { resource: value.snapshot.resource, state: value.snapshot.state };
+}
+
+// Reads the state of a session snapshot.
+export function parseSessionState(value: unknown): SessionState | undefined {
+  if (!isRecord(value) || typeof value.provider !== 'string') {
+    return undefined;
+  }
+  return {
+    provider: value.provider,
+    ...(typeof value.title === 'string' && { title: value.title }),
+    ...(typeof value.lifecycle === 'string' && { lifecycle: value.lifecycle }),
+    ...(typeof value.defaultChat === 'string' && { defaultChat: value.defaultChat }),
+  };
+}
+
+// Reads the agents of a `root/agentsChanged` action sent in an `action` notification on
+// `ahp-root://`. Returns undefined for any other notification.
+export function parseRootAgentsChanged(
+  method: string,
+  params: unknown,
+): readonly AgentInfo[] | undefined {
+  if (
+    method !== 'action' ||
+    !isRecord(params) ||
+    params.channel !== ROOT_RESOURCE ||
+    !isRecord(params.action) ||
+    params.action.type !== 'root/agentsChanged' ||
+    !Array.isArray(params.action.agents)
+  ) {
+    return undefined;
+  }
+  return params.action.agents
+    .map(parseAgent)
+    .filter((agent): agent is AgentInfo => agent !== undefined);
 }
