@@ -6,6 +6,7 @@
   "command.createChannel": "Create Channel",
   "command.resumeChannel": "Resume Channel",
   "command.disconnect": "Disconnect",
+  "command.testAhpConnection": "Test AHP Connection",
   "command.setConnectionToken": "Set Connection Token",
   "command.clearConnectionToken": "Clear Connection Token",
   "config.ahp.connectionMode": "How to find the agent host to connect to.",

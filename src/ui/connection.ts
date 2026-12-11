@@ -206,6 +206,36 @@ export class ConnectionManager {
     });
   }
 
+  // Connects in the selected connection mode, completes the handshake, and closes the connection
+  // without creating a channel. An open connection is left as it is.
+  testConnection(): Promise<void> {
+    return this.run(async () => {
+      const target = await this.resolveTarget();
+      if (!target || this.disposed) {
+        return;
+      }
+      let client: AhpClient;
+      try {
+        client = await this.openClient(target);
+      } catch (error) {
+        const failure = describeConnectionFailure(error, target.connectionToken);
+        this.options.log.error(`The AHP connection test failed: ${failure.log}`);
+        this.options.ui.showError(
+          vscode.l10n.t('The AHP connection test failed: {0}', failure.reason),
+        );
+        return;
+      }
+      client.close();
+      if (this.disposed) {
+        return;
+      }
+      this.options.log.info('The AHP connection test passed.');
+      void this.options.ui.showInfo(
+        vscode.l10n.t('The AHP connection test passed. The agent host is reachable.'),
+      );
+    });
+  }
+
   async setConnectionToken(): Promise<void> {
     const token = await this.options.ui.input({
       title: vscode.l10n.t('Set Connection Token'),
@@ -470,14 +500,9 @@ export class ConnectionManager {
     if (!target || this.disposed) {
       return undefined;
     }
-    const connect = this.options.connect ?? ((options) => AhpClient.connect(options));
     let client: AhpClient;
     try {
-      client = await connect({
-        endpoint: target.endpoint,
-        ...(target.connectionToken && { connectionToken: target.connectionToken }),
-        ...(this.options.clientInfo && { clientInfo: this.options.clientInfo }),
-      });
+      client = await this.openClient(target);
     } catch (error) {
       this.reportConnectionFailure(error, target.connectionToken);
       return undefined;
@@ -529,6 +554,16 @@ export class ConnectionManager {
     this.options.log.info('Connected to the agent host.');
     void this.options.ui.showInfo(vscode.l10n.t('Connected to the agent host.'));
     return connection;
+  }
+
+  // Connects and completes the initialize handshake.
+  private openClient(target: ConnectTarget): Promise<AhpClient> {
+    const connect = this.options.connect ?? ((options) => AhpClient.connect(options));
+    return connect({
+      endpoint: target.endpoint,
+      ...(target.connectionToken && { connectionToken: target.connectionToken }),
+      ...(this.options.clientInfo && { clientInfo: this.options.clientInfo }),
+    });
   }
 
   private clearConnection(): void {
@@ -593,24 +628,47 @@ export class ConnectionManager {
   }
 
   private reportConnectionFailure(error: unknown, token: string | undefined): void {
-    if (error instanceof AhpConnectionError && error.kind === 'tokenRejected' && !token) {
-      this.options.log.error('The agent host requires a connection token, and none was sent.');
-      this.options.ui.showError(
-        vscode.l10n.t(
-          'The agent host requires a connection token. In the manual mode, set it with Set Connection Token.',
-        ),
-      );
+    const failure = describeConnectionFailure(error, token);
+    if (failure.standalone) {
+      this.options.log.error(failure.log);
+      this.options.ui.showError(failure.reason);
       return;
     }
-    if (error instanceof AhpConnectionError && error.kind === 'tokenRejected') {
-      this.options.log.error('The agent host rejected the connection token.');
-      this.options.ui.showError(vscode.l10n.t('The agent host rejected the connection token.'));
-      return;
-    }
-    const reason = redact(error instanceof Error ? error.message : String(error), token);
-    this.options.log.error(`Could not connect to the agent host: ${reason}`);
-    this.options.ui.showError(vscode.l10n.t('Could not connect to the agent host: {0}', reason));
+    this.options.log.error(`Could not connect to the agent host: ${failure.log}`);
+    this.options.ui.showError(
+      vscode.l10n.t('Could not connect to the agent host: {0}', failure.reason),
+    );
   }
+}
+
+interface ConnectionFailure {
+  // The reason shown to the user, without the connection token.
+  readonly reason: string;
+  // The reason written to the log, in English and without the connection token.
+  readonly log: string;
+  // True when the reason reads as a message on its own.
+  readonly standalone: boolean;
+}
+
+function describeConnectionFailure(error: unknown, token: string | undefined): ConnectionFailure {
+  if (error instanceof AhpConnectionError && error.kind === 'tokenRejected' && !token) {
+    return {
+      reason: vscode.l10n.t(
+        'The agent host requires a connection token. In the manual mode, set it with Set Connection Token.',
+      ),
+      log: 'The agent host requires a connection token, and none was sent.',
+      standalone: true,
+    };
+  }
+  if (error instanceof AhpConnectionError && error.kind === 'tokenRejected') {
+    return {
+      reason: vscode.l10n.t('The agent host rejected the connection token.'),
+      log: 'The agent host rejected the connection token.',
+      standalone: true,
+    };
+  }
+  const reason = redact(error instanceof Error ? error.message : String(error), token);
+  return { reason, log: reason, standalone: false };
 }
 
 // The UI of a VS Code window.

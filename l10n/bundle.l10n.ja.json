@@ -5,6 +5,8 @@
   "The setting {0} contains a port. Set the port in {1} instead.": "設定 {0} にポートが含まれています。ポートは {1} に設定してください。",
   "The setting {0} must be an integer from 1 to 65535.": "設定 {0} は 1 から 65535 までの整数にしてください。",
   "Already connected to the agent host.": "すでにエージェントホストに接続しています。",
+  "The AHP connection test failed: {0}": "AHP 接続テストに失敗しました: {0}",
+  "The AHP connection test passed. The agent host is reachable.": "AHP 接続テストに成功しました。エージェントホストに接続できます。",
   "Set Connection Token": "接続トークンを設定",
   "Enter the connection token of the agent host for the manual connection mode.": "manual 接続モードで使うエージェントホストの接続トークンを入力してください。",
   "Enter a connection token.": "接続トークンを入力してください。",

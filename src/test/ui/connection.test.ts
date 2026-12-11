@@ -386,6 +386,137 @@ suite('Connection manager', () => {
     });
   });
 
+  suite('connection test', () => {
+    test('reports success in the local mode without creating a channel or staying connected', async () => {
+      const server = await startServer({ token: LOCAL_TOKEN });
+      await register(server.port, 'one', LOCAL_TOKEN);
+      const h = harness();
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.errors, []);
+      assert.deepStrictEqual(h.ui.infos, [
+        'The AHP connection test passed. The agent host is reachable.',
+      ]);
+      assert.deepStrictEqual(h.logs, ['The AHP connection test passed.']);
+      assert.strictEqual(receivedMethod(server, 'initialize').length, 1);
+      assert.strictEqual(receivedMethod(server, 'createSession').length, 0);
+      assert.strictEqual(h.manager.isConnected, false);
+      assert.strictEqual(h.controller.isReady, false);
+      assert.strictEqual(h.context.has(CONNECTED_CONTEXT_KEY), false);
+      await until(() => server.connections.every((socket) => socket.readyState === socket.CLOSED));
+      assertNoToken(h, LOCAL_TOKEN);
+    });
+
+    test('reports success in the manual mode with the stored token', async () => {
+      const server = await startServer({ token: MANUAL_TOKEN });
+      const h = harness(manualSettings(server));
+      h.tokens.value = MANUAL_TOKEN;
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.errors, []);
+      assert.deepStrictEqual(h.ui.infos, [
+        'The AHP connection test passed. The agent host is reachable.',
+      ]);
+      assert.ok(server.upgradeUrls[0]?.includes(`tkn=${MANUAL_TOKEN}`));
+      assert.strictEqual(h.manager.isConnected, false);
+      assertNoToken(h, MANUAL_TOKEN);
+    });
+
+    test('leaves an open connection and its channel as they are', async () => {
+      const server = await startServer();
+      const h = harness(manualSettings(server));
+      h.ui.pickAnswers.push(pickLabel('First'));
+      await h.manager.resumeChannel();
+      assert.strictEqual(h.controller.isReady, true);
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.errors, []);
+      assert.strictEqual(server.connections.length, 2);
+      assert.strictEqual(h.manager.isConnected, true);
+      assert.strictEqual(h.manager.channel?.resource, 'ahp-session:/1');
+      assert.strictEqual(h.controller.isReady, true);
+      assert.strictEqual(server.connections[0]?.readyState, server.connections[0]?.OPEN);
+    });
+
+    test('reports the reason when the server is unreachable', async () => {
+      const server = await startServer();
+      const settings = manualSettings(server);
+      await server.stop();
+      servers = [];
+      const h = harness(settings);
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.infos, []);
+      assert.strictEqual(h.ui.errors.length, 1);
+      assert.match(h.ui.errors[0]!, /^The AHP connection test failed: \S/);
+      assert.ok(h.logs.some((line) => line.startsWith('The AHP connection test failed: ')));
+      assert.strictEqual(h.manager.isConnected, false);
+    });
+
+    test('reports the reason when the handshake fails', async () => {
+      const server = await startServer({
+        handlers: {
+          initialize: () => ({ error: { code: -32000, message: 'unsupported version' } }),
+        },
+      });
+      const h = harness(manualSettings(server));
+      await h.manager.testConnection();
+      assert.strictEqual(h.ui.errors.length, 1);
+      assert.match(
+        h.ui.errors[0]!,
+        /^The AHP connection test failed: .*initialize handshake failed: unsupported version/,
+      );
+    });
+
+    test('says the connection token was rejected without showing or logging it', async () => {
+      const server = await startServer({ token: 'another-token' });
+      await register(server.port, 'one', LOCAL_TOKEN);
+      const h = harness();
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.errors, [
+        'The AHP connection test failed: The agent host rejected the connection token.',
+      ]);
+      assertNoToken(h, LOCAL_TOKEN);
+    });
+
+    test('says a connection token is required when none was sent', async () => {
+      const server = await startServer({ token: MANUAL_TOKEN });
+      const h = harness(manualSettings(server));
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.errors, [
+        'The AHP connection test failed: The agent host requires a connection token. In the manual mode, set it with Set Connection Token.',
+      ]);
+    });
+
+    test('shows and logs no connection token when the local host is unreachable', async () => {
+      const server = await startServer();
+      const { port } = server;
+      await server.stop();
+      servers = servers.filter((entry) => entry !== server);
+      await register(port, 'one', LOCAL_TOKEN);
+      const h = harness();
+      await h.manager.testConnection();
+      assert.strictEqual(h.ui.errors.length, 1);
+      assert.match(h.ui.errors[0]!, /^The AHP connection test failed: ./);
+      assertNoToken(h, LOCAL_TOKEN);
+    });
+
+    test('reports that no local agent host was found', async () => {
+      const h = harness();
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.infos, []);
+      assert.strictEqual(h.ui.errors.length, 1);
+      assert.match(h.ui.errors[0]!, /No local agent host was found/);
+    });
+
+    test('reports an invalid setting in the manual mode without connecting', async () => {
+      const server = await startServer();
+      const h = harness({ ...manualSettings(server), [AHP_SETTINGS.port]: 70000 });
+      await h.manager.testConnection();
+      assert.deepStrictEqual(h.ui.infos, []);
+      assert.deepStrictEqual(h.ui.errors, [
+        `The setting ${AHP_SETTINGS.port} must be an integer from 1 to 65535.`,
+      ]);
+      assert.strictEqual(server.connections.length, 0);
+    });
+  });
+
   test('closes a connection that opens after the manager was disposed', async () => {
     const server = await startServer();
     let release!: () => void;

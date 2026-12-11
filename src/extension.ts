@@ -44,6 +44,9 @@ export function activate(context: vscode.ExtensionContext): void {
       connection.resumeChannel(),
     ),
     vscode.commands.registerCommand('agentIntercom.disconnect', () => connection.disconnect()),
+    vscode.commands.registerCommand('agentIntercom.testAhpConnection', () =>
+      connection.testConnection(),
+    ),
     vscode.commands.registerCommand('agentIntercom.setConnectionToken', () =>
       connection.setConnectionToken(),
     ),
