@@ -248,6 +248,9 @@ suite('Connection manager', () => {
       assert.strictEqual(h.ui.errors.length, 1);
       assert.match(h.ui.errors[0]!, /No local agent host was found/);
       assert.ok(h.ui.errors[0]!.includes(AHP_SETTINGS.connectionMode));
+      assert.deepStrictEqual(h.logs, [
+        `No local agent host was found. Set ${AHP_SETTINGS.connectionMode} to manual to connect to an agent host elsewhere.`,
+      ]);
     });
 
     test('does not report an invalid AHP port setting', async () => {
@@ -517,6 +520,7 @@ suite('Connection manager', () => {
       assert.deepStrictEqual(h.ui.infos, []);
       assert.strictEqual(h.ui.errors.length, 1);
       assert.match(h.ui.errors[0]!, /No local agent host was found/);
+      assert.ok(h.logs.some((line) => line.startsWith('No local agent host was found.')));
     });
 
     test('reports an invalid setting in the manual mode without connecting', async () => {

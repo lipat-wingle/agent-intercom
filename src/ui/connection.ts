@@ -597,6 +597,9 @@ export class ConnectionManager {
     }
     const hosts = await this.options.discoverLocalHosts();
     if (hosts.length === 0) {
+      this.options.log.error(
+        `No local agent host was found. Set ${AHP_SETTINGS.connectionMode} to manual to connect to an agent host elsewhere.`,
+      );
       this.options.ui.showError(
         vscode.l10n.t(
           'No local agent host was found. Set {0} to manual to connect to an agent host elsewhere.',
