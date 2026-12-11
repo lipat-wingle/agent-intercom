@@ -37,6 +37,11 @@
         "category": "%category%"
       },
       {
+        "command": "agentIntercom.testAhpConnection",
+        "title": "%command.testAhpConnection%",
+        "category": "%category%"
+      },
+      {
         "command": "agentIntercom.setConnectionToken",
         "title": "%command.setConnectionToken%",
         "category": "%category%"

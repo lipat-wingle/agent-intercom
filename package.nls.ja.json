@@ -6,6 +6,7 @@
   "command.createChannel": "チャンネルを作成",
   "command.resumeChannel": "チャンネルを再開",
   "command.disconnect": "切断",
+  "command.testAhpConnection": "AHP 接続をテスト",
   "command.setConnectionToken": "接続トークンを設定",
   "command.clearConnectionToken": "接続トークンを消去",
   "config.ahp.connectionMode": "接続先のエージェントホストの見つけ方です。",
