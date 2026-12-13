@@ -263,7 +263,9 @@ export class VoicevoxEngine implements TtsEngine {
     }
     try {
       if (!response.ok) {
-        const detail = describeErrorBody(await response.text());
+        // The engine did answer with this status, so a body that cannot be read only loses the
+        // detail. An abort still wins, because `fail` checks `signal` first.
+        const detail = describeErrorBody(await response.text().catch(() => ''));
         throw new VoicevoxError(
           'httpError',
           `VOICEVOX returned HTTP ${response.status} from ${path}` + (detail ? `: ${detail}` : ''),

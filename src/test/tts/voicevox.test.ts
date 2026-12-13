@@ -408,6 +408,17 @@ suite('VOICEVOX engine', () => {
       assert.ok(error.message.includes('503'), error.message);
     });
 
+    test('rejects with the status when the error body is cut off', async () => {
+      stub = await StubVoicevox.start((_req, res) => {
+        res.writeHead(500, { 'Content-Type': 'application/json', 'Content-Length': '100' });
+        res.write('{"detail', () => res.destroy());
+      });
+      const engine = new VoicevoxEngine({ baseUrl: stub.baseUrl });
+
+      const error = await expectVoicevoxError(engine.testConnection(), 'httpError');
+      assert.strictEqual(error.status, 500);
+    });
+
     test('rejects with the reason when the engine cannot be reached', async () => {
       const engine = new VoicevoxEngine({ baseUrl: `http://127.0.0.1:${await closedPort()}` });
 
