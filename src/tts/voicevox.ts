@@ -72,6 +72,12 @@ function isSpeaker(value: unknown): value is VoicevoxSpeaker {
   );
 }
 
+// A WAV file starts with a RIFF header whose form type is `WAVE`.
+function isWav(bytes: Uint8Array): boolean {
+  const ascii = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end));
+  return bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE';
+}
+
 // The reason of a failed `fetch`, which Node reports as `TypeError: fetch failed` with the
 // socket error as its cause. When every address of the host fails, such as `localhost` resolving
 // to `::1` and `127.0.0.1`, the cause is an `AggregateError` without a message of its own.
@@ -168,7 +174,16 @@ export class VoicevoxEngine implements TtsEngine {
       { speaker: speakerId },
       JSON.stringify(query),
       signal,
-      async (res) => new Uint8Array(await res.arrayBuffer()),
+      async (res) => {
+        const audio = new Uint8Array(await res.arrayBuffer());
+        if (!isWav(audio)) {
+          throw new VoicevoxError(
+            'invalidResponse',
+            'VOICEVOX returned audio from /synthesis that is not WAV',
+          );
+        }
+        return audio;
+      },
     );
   }
 

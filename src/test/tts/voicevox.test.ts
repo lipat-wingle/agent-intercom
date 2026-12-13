@@ -103,7 +103,13 @@ const AUDIO_QUERY = {
   kana: 'コンニチワ',
 };
 
-const WAV = Buffer.from([0x52, 0x49, 0x46, 0x46, 0x00, 0xff, 0x10, 0x80]);
+// A RIFF/WAVE header followed by bytes that are not valid UTF-8, to show the body is kept as bytes.
+const WAV = Buffer.concat([
+  Buffer.from('RIFF'),
+  Buffer.from([0x0c, 0x00, 0x00, 0x00]),
+  Buffer.from('WAVE'),
+  Buffer.from([0x00, 0xff, 0x10, 0x80]),
+]);
 
 suite('VOICEVOX engine', () => {
   let stub: StubVoicevox | undefined;
@@ -277,6 +283,21 @@ suite('VOICEVOX engine', () => {
       assert.strictEqual(error.status, 500);
       assert.ok(error.message.includes('/synthesis'), error.message);
       assert.ok(error.message.includes('Internal Server Error'), error.message);
+    });
+
+    test('rejects synthesis audio that is not WAV', async () => {
+      stub = await StubVoicevox.start((req, res) => {
+        if (req.pathname === '/audio_query') {
+          sendJson(res, 200, AUDIO_QUERY);
+        } else {
+          res.writeHead(200, { 'Content-Type': 'text/html' });
+          res.end('<html>Sign in</html>');
+        }
+      });
+      const engine = new VoicevoxEngine({ baseUrl: stub.baseUrl });
+
+      const error = await expectVoicevoxError(engine.synthesize('a', '1'), 'invalidResponse');
+      assert.ok(error.message.includes('/synthesis'), error.message);
     });
 
     test('rejects an audio query that is not an object', async () => {
