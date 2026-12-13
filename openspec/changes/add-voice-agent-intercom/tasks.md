@@ -89,7 +89,7 @@ Reverting:
 
 ## 4. TTS
 
-- [ ] 4.1 Implement the VOICEVOX engine (`/speakers`, `audio_query`, `synthesis`) and verify unit tests with a stubbed HTTP server
+- [x] 4.1 Implement the VOICEVOX engine (`/speakers`, `audio_query`, `synthesis`) and verify unit tests with a stubbed HTTP server
 - [ ] 4.2 Implement audio playback in the webview with volume through the default output device and verify manually that volume changes apply
 - [ ] 4.3 Implement the speaker selection QuickPick command with preview that does not change the saved speaker and verify with a unit test
 - [ ] 4.4 Add the "Test TTS connection" command, document VOICEVOX setup in README.md, and verify success and failure messages in tests
