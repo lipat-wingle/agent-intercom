@@ -1,5 +1,18 @@
 # agent-intercom
 
+## Connecting to an agent host
+
+In the `local` connection mode, the default, Agent Intercom connects to the agent host that VS Code runs in the same environment as the workspace: on your machine in a local window, and on the remote machine in a remote window, such as a dev container. It finds the agent host through VS Code's local endpoint registry, so no connection details are needed. When several agent hosts are running, it asks which one to use.
+
+To connect to an agent host elsewhere, use the `manual` mode:
+
+1. On the machine that runs the agents, start an agent host with a port and a connection token, for example `code agent host --port 8080 --connection-token <token>`. It binds to `localhost` unless `--host` is given, for example `--host 0.0.0.0` to accept connections from other machines.
+2. Set `agentIntercom.ahp.connectionMode` to `manual`, and `agentIntercom.ahp.url` and `agentIntercom.ahp.port` to the agent host's address and port, for example `ws://192.0.2.10` and `8080`.
+3. Run **Agent Intercom: Set Connection Token** and enter the token.
+4. Run **Agent Intercom: Test AHP Connection** to check the settings.
+
+A `ws://` connection is not encrypted. Across a network you do not trust, use `wss://` through a proxy that terminates TLS, or forward the port through SSH.
+
 ## Settings
 
 | Setting                            | Default          | Description                                                                                                                                                                                                                 |
@@ -18,6 +31,7 @@ The `manual` mode sends the connection token set with **Agent Intercom: Set Conn
 - **Agent Intercom: Create Channel** asks for an agent and the working directories, which default to the agent host's default directory, and creates a channel. It connects first when not connected.
 - **Agent Intercom: Resume Channel** attaches to a channel the agent host lists. It connects first when not connected.
 - **Agent Intercom: Disconnect** closes the connection.
+- **Agent Intercom: Test AHP Connection** connects in the selected connection mode, completes the handshake and the root subscription that Connect needs, and reports success or the failure reason. It creates no channel and leaves an open connection as it is.
 
 ## Development
 

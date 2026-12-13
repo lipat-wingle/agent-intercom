@@ -16,6 +16,7 @@ suite('Extension', () => {
       'agentIntercom.createChannel',
       'agentIntercom.resumeChannel',
       'agentIntercom.disconnect',
+      'agentIntercom.testAhpConnection',
       'agentIntercom.setConnectionToken',
       'agentIntercom.clearConnectionToken',
     ]) {
