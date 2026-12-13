@@ -373,5 +373,31 @@ suite('VOICEVOX engine', () => {
       const error = await expectVoicevoxError(engine.testConnection(), 'unreachable');
       assert.ok(error.message.includes('ECONNREFUSED'), error.message);
     });
+
+    test('rejects with the reason when every address of the host refuses', async () => {
+      // Node reports this, for example for `localhost` resolving to `::1` and `127.0.0.1`, as an
+      // `AggregateError` without a message of its own.
+      const refused = Object.assign(
+        new AggregateError(
+          [
+            new Error('connect ECONNREFUSED ::1:50021'),
+            new Error('connect ECONNREFUSED 127.0.0.1:50021'),
+          ],
+          '',
+        ),
+        { code: 'ECONNREFUSED' },
+      );
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = () => Promise.reject(new TypeError('fetch failed', { cause: refused }));
+      try {
+        const engine = new VoicevoxEngine({ baseUrl: 'http://localhost:50021' });
+
+        const error = await expectVoicevoxError(engine.testConnection(), 'unreachable');
+        assert.ok(error.message.includes('connect ECONNREFUSED ::1:50021'), error.message);
+        assert.ok(error.message.includes('connect ECONNREFUSED 127.0.0.1:50021'), error.message);
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    });
   });
 });

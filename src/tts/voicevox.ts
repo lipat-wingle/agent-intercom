@@ -70,12 +70,21 @@ function isSpeaker(value: unknown): value is VoicevoxSpeaker {
 }
 
 // The reason of a failed `fetch`, which Node reports as `TypeError: fetch failed` with the
-// socket error as its cause.
+// socket error as its cause. When every address of the host fails, such as `localhost` resolving
+// to `::1` and `127.0.0.1`, the cause is an `AggregateError` without a message of its own.
 function describeFetchFailure(error: unknown): string {
   if (error instanceof Error) {
     const cause: unknown = error.cause;
     if (cause instanceof Error && cause.message) {
       return cause.message;
+    }
+    if (cause instanceof AggregateError) {
+      const messages = cause.errors
+        .map((item: unknown) => (item instanceof Error ? item.message : ''))
+        .filter((message) => message !== '');
+      if (messages.length > 0) {
+        return messages.join('; ');
+      }
     }
     return error.message;
   }
