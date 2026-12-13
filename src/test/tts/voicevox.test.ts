@@ -281,6 +281,14 @@ suite('VOICEVOX engine', () => {
       await expectVoicevoxError(engine.synthesize('a', '1'), 'unreachable');
     });
 
+    test('rejects as unreachable when the base URL is not an HTTP URL', async () => {
+      // An address without its scheme parses as a URL with the scheme `localhost:`.
+      const engine = new VoicevoxEngine({ baseUrl: 'localhost:50021' });
+
+      const error = await expectVoicevoxError(engine.synthesize('a', '1'), 'unreachable');
+      assert.ok(error.message.includes('localhost:50021'), error.message);
+    });
+
     test('rejects as unreachable when the engine does not answer in time', async () => {
       stub = await StubVoicevox.start(() => {
         // Never answer.

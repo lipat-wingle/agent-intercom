@@ -193,10 +193,6 @@ export class VoicevoxEngine implements TtsEngine {
     if (signal?.aborted) {
       throw abortError();
     }
-    const url = new URL(path.replace(/^\//, ''), this.withTrailingSlash());
-    if (params) {
-      url.search = new URLSearchParams(params).toString();
-    }
     const timeout = AbortSignal.timeout(this.requestTimeoutMs);
     const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
     const fail = (error: unknown, stage: 'send' | 'read'): never => {
@@ -216,13 +212,18 @@ export class VoicevoxEngine implements TtsEngine {
       throw new VoicevoxError(
         'unreachable',
         stage === 'send'
-          ? `Cannot reach VOICEVOX at ${this.baseUrl.origin}: ${reason}`
+          ? `Cannot reach VOICEVOX at ${this.describeBaseUrl()}: ${reason}`
           : `VOICEVOX response from ${path} was interrupted: ${reason}`,
       );
     };
 
     let response: Response;
     try {
+      // Resolved here so that a base URL that is not an HTTP URL rejects like an unreachable engine.
+      const url = new URL(path.replace(/^\//, ''), this.withTrailingSlash());
+      if (params) {
+        url.search = new URLSearchParams(params).toString();
+      }
       response = await fetch(url, {
         method,
         body,
@@ -245,6 +246,12 @@ export class VoicevoxEngine implements TtsEngine {
     } catch (error) {
       return fail(error, 'read');
     }
+  }
+
+  // The origin of the base URL, or the whole URL for a scheme without an origin, such as the
+  // `localhost:` of an address given without its scheme.
+  private describeBaseUrl(): string {
+    return this.baseUrl.origin === 'null' ? this.baseUrl.href : this.baseUrl.origin;
   }
 
   // A base URL with a path, such as a reverse proxy prefix, keeps it when endpoint paths are resolved.
