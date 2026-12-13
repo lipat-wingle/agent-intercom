@@ -113,6 +113,18 @@ suite('VOICEVOX engine', () => {
     stub = undefined;
   });
 
+  suite('constructor', () => {
+    test('rejects a time limit that is not a positive whole number of milliseconds', () => {
+      for (const requestTimeoutMs of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 31]) {
+        assert.throws(
+          () => new VoicevoxEngine({ baseUrl: 'http://127.0.0.1:50021', requestTimeoutMs }),
+          RangeError,
+          String(requestTimeoutMs),
+        );
+      }
+    });
+  });
+
   suite('listSpeakers', () => {
     test('returns one speaker per talk style with the style ID', async () => {
       stub = await StubVoicevox.start((_req, res) =>

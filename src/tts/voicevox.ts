@@ -3,6 +3,8 @@ import type { TtsEngine, TtsSpeaker } from './engine';
 // Client of the VOICEVOX engine HTTP API: https://voicevox.github.io/voicevox_engine/api/
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+// The largest delay a timer keeps; a larger one fires after 1 ms.
+const MAX_REQUEST_TIMEOUT_MS = 2 ** 31 - 1;
 
 export type VoicevoxErrorKind =
   // The engine could not be reached, or it did not answer within the time limit.
@@ -26,7 +28,8 @@ export class VoicevoxError extends Error {
 export interface VoicevoxEngineOptions {
   // The engine's base URL, for example `http://127.0.0.1:50021`.
   readonly baseUrl: string;
-  // The time limit for each HTTP request, including reading its body.
+  // The time limit for each HTTP request, including reading its body, in whole milliseconds.
+  // The constructor throws a `RangeError` for a value that is not one.
   readonly requestTimeoutMs?: number;
 }
 
@@ -123,7 +126,17 @@ export class VoicevoxEngine implements TtsEngine {
 
   constructor(options: VoicevoxEngineOptions) {
     this.baseUrl = new URL(options.baseUrl);
-    this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    if (
+      !Number.isInteger(requestTimeoutMs) ||
+      requestTimeoutMs <= 0 ||
+      requestTimeoutMs > MAX_REQUEST_TIMEOUT_MS
+    ) {
+      throw new RangeError(
+        `requestTimeoutMs must be a whole number from 1 to ${MAX_REQUEST_TIMEOUT_MS}, got ${requestTimeoutMs}`,
+      );
+    }
+    this.requestTimeoutMs = requestTimeoutMs;
   }
 
   async listSpeakers(): Promise<readonly TtsSpeaker[]> {
